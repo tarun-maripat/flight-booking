@@ -451,7 +451,11 @@ const FOR=[
  {n:'British Airways',k:'BA',c:'#1d3f7a',m:1.12,lo:100,hi:299,bag:'23 kg check-in, 23 kg cabin',ac:[['Boeing 787-9',216,'3-3-3',2],['Boeing 777-300ER',297,'3-4-3',2]],meal:'Complimentary meals and drinks'},
  {n:'Virgin Atlantic',k:'VS',c:'#b0103a',m:1.1,lo:300,hi:399,bag:'23 kg check-in, 10 kg cabin',ac:[['Boeing 787-9',258,'3-3-3',2],['Airbus A350-1000',397,'3-3-3',2]],meal:'Complimentary meals and drinks'},
  {n:'Air France',k:'AF',c:'#002157',m:1.05,lo:200,hi:299,bag:'23 kg check-in, 12 kg cabin',ac:[['Boeing 777-300ER',296,'3-4-3',2],['Boeing 787-9',279,'3-3-3',2]],meal:'Complimentary meals and drinks'},
- {n:'Qantas',k:'QF',c:'#e40000',m:1.12,lo:60,hi:99,bag:'30 kg check-in, 7 kg cabin',ac:[['Boeing 787-9',236,'3-3-3',2]],meal:'Complimentary meals and drinks'}];
+ {n:'Qantas',k:'QF',c:'#e40000',m:1.12,lo:60,hi:99,bag:'30 kg check-in, 7 kg cabin',ac:[['Boeing 787-9',236,'3-3-3',2],['Airbus A330-300',297,'2-4-2',2]],meal:'Complimentary meals and drinks'},
+ {n:'United Airlines',k:'UA',c:'#005daa',m:1.08,lo:800,hi:999,bag:'23 kg check-in (not on basic fares), 7 kg cabin',ac:[['Boeing 787-9',257,'3-3-3',2],['Boeing 737 MAX 9',179,'3-3'],['Boeing 777-300ER',350,'3-4-3',2]],meal:'Complimentary meals on long flights'},
+ {n:'American Airlines',k:'AA',c:'#36495a',m:1.06,lo:100,hi:299,bag:'23 kg check-in (not on basic fares), 7 kg cabin',ac:[['Boeing 777-200ER',273,'3-3-3',2],['Airbus A321T',190,'3-3']],meal:'Complimentary meals on long flights'},
+ {n:'flydubai',k:'FZ',c:'#1f4e8c',m:.78,lo:500,hi:999,bag:'20 kg check-in (Value fares), 7 kg cabin',ac:[['Boeing 737 MAX 8',174,'3-3']],meal:'Meals to buy on board'},
+ {n:'Nepal Airlines',k:'RA',c:'#c1272d',m:.85,lo:201,hi:299,bag:'30 kg check-in, 7 kg cabin',ac:[['Airbus A320',158,'3-3'],['Airbus A330-200',274,'2-4-2',2]],meal:'Complimentary meal'}];
 const ALL=[...AIR,...FOR],A=k=>ALL.find(a=>a.k===k);
 const GULF=['DEL','BOM','BLR','HYD','MAA','CCU','COK','GOI','AMD','LKO','JAI','PNQ'];
 // for each international airport: carriers flying non-stop from India, and the Indian cities with non-stop flights
@@ -463,6 +467,12 @@ const INT={DXB:{c:['EK','6E','AI','IX','SG'],ns:GULF},AUH:{c:['EY','6E','AI','IX
 const HUB=[['DXB','EK'],['DOH','QR'],['AUH','EY'],['SIN','SQ'],['FRA','LH'],['LHR','BA'],['LHR','VS'],['CDG','AF'],['BKK','TG'],['KUL','MH'],['CMB','UL']];
 // long-haul places each hub airline flies on to from its hub
 const NET={EK:'LHR FRA CDG JFK SFO SYD SIN BKK KUL',QR:'LHR FRA CDG JFK SFO SYD SIN BKK KUL',EY:'LHR FRA CDG JFK SYD SIN BKK KUL',SQ:'SYD LHR FRA CDG SFO JFK',TG:'SYD LHR FRA',MH:'SYD LHR',UL:'LHR',LH:'JFK SFO',BA:'JFK SFO',VS:'JFK SFO',AF:'JFK SFO'};
+// flights between two cities outside India: each airline's hub(s) and the places it flies to non-stop from there
+const NETX={EK:['DXB','LHR FRA CDG JFK SFO SYD SIN BKK KUL CMB KTM DOH'],QR:['DOH','LHR FRA CDG JFK SFO SYD SIN BKK KUL CMB KTM DXB AUH'],
+ EY:['AUH','LHR FRA CDG JFK SIN BKK KUL CMB KTM DOH'],FZ:['DXB','KTM CMB DOH'],SQ:['SIN','SYD LHR FRA CDG SFO JFK BKK KUL CMB KTM DXB'],
+ TG:['BKK','SYD LHR FRA SIN KUL CMB KTM DXB'],MH:['KUL','SYD LHR SIN BKK CMB KTM DXB DOH'],UL:['CMB','LHR SIN BKK KUL DXB DOH AUH'],
+ RA:['KTM','DOH KUL DXB BKK'],LH:['FRA','JFK SFO DXB SIN BKK LHR CDG'],BA:['LHR','JFK SFO DXB DOH AUH SIN BKK KUL FRA CDG'],VS:['LHR','JFK SFO'],
+ AF:['CDG','JFK SFO DXB SIN BKK LHR FRA'],QF:['SYD','SIN SFO JFK'],UA:['SFO','JFK LHR FRA SIN SYD CDG'],AA:['JFK','SFO LHR CDG']};
 const TERMF={DXB:{EK:'T3',_:'T1'},DOH:{_:'Hamad International'},LHR:{BA:'T5',VS:'T3',AI:'T2',_:'Check your ticket'},FRA:{LH:'T1',AI:'T1',_:'Check your ticket'},CDG:{AF:'T2E',_:'Check your ticket'},SYD:{_:'T1 (international)'},SIN:{_:'Changi (check terminal)'}};
 const TERMI={DEL:'T3',BOM:'T2',BLR:'T2',HYD:'Main terminal',MAA:'T2 (international)',CCU:'Integrated terminal',COK:'T3 (international)',GOI:'Dabolim or Mopa (check ticket)'};
 const TERM={DEL:{AI:'T3',_:'T1'},BOM:{AI:'T2',IX:'T2',_:'T1'},BLR:{AI:'T2',IX:'T2',_:'T1'},HYD:{_:'Main terminal'},MAA:{_:'T1 (domestic)'},CCU:{_:'Integrated terminal'},GOI:{_:'Dabolim or Mopa (check ticket)'}};
@@ -482,7 +492,7 @@ const tz=c=>city(c)[4],isInt=c=>city(c)[5]!=='India',country=c=>city(c)[5];
 const dd=m=>Math.floor(m/1440);
 const tmS=m=>hm(m)+(dd(m)?`<sup> ${dd(m)>0?'+':''}${dd(m)}</sup>`:'');
 const tmT=m=>hm(m)+(dd(m)?` (${dd(m)>0?'+':''}${dd(m)} day)`:'');
-const tzTxt=c=>{const d=tz(c)-330;if(!d)return `${cname(c)} is on the same time as India`;const a=Math.abs(d);return `${cname(c)} is ${Math.floor(a/60)}h${a%60?' '+(a%60)+'m':''} ${d>0?'ahead of':'behind'} India`};
+const tzTxt=(c,o)=>{const ref=o&&isInt(o)?o:null,d=tz(c)-(ref?tz(ref):330),w=ref?cname(ref):'India';if(!d)return `${cname(c)} is on the same time as ${w}`;const a=Math.abs(d);return `${cname(c)} is ${Math.floor(a/60)}h${a%60?' '+(a%60)+'m':''} ${d>0?'ahead of':'behind'} ${w}`};
 let CUR='INR';
 const money=(n,c)=>{try{return new Intl.NumberFormat('en-IN',{style:'currency',currency:c||'INR',minimumFractionDigits:0,maximumFractionDigits:0}).format(n)}catch(e){return (c||'')+' '+Math.round(n)}};
 const inr=n=>money(n,CUR);
@@ -517,7 +527,7 @@ function gen(f,t,date){
   const noise=()=>.86+r()*.32,tod=dep=>dep<420||dep>=1260?.9:1;
   const out=[];
   const mk=(segs,fare)=>{const x=segs.at(-1),air=[...new Set(segs.map(z=>z.a))];
-    out.push({id:key+out.length,segs,a:segs[0].a,air,self:air.length>1,intl:isInt(f)||isInt(t),f,t,date,dep:segs[0].dep,arr:x.arr,du:x.aU-segs[0].dU,stops:segs.length-1,via:segs.slice(1).map(z=>z.f),
+    out.push({id:key+out.length,segs,a:segs[0].a,air,self:air.length>1,intl:country(f)!==country(t),f,t,date,dep:segs[0].dep,arr:x.arr,du:x.aU-segs[0].dU,stops:segs.length-1,via:segs.slice(1).map(z=>z.f),
       fare:Math.round(fare/10)*10-1,seats:1+Math.floor(r()*9),no:segs.map(z=>z.no).join(' + ')})};
   if(isInt(f)||isInt(t)){genIntl(f,t,r,df,noise,mk);return cache[key]=out}
   // non-stop flights
@@ -542,7 +552,31 @@ function gen(f,t,date){
       mk([s1,s2,s3],(baseF(km(f,x))+baseF(km(x,y))+baseF(km(y,t)))*.47*a.m*df*noise())}}
   return cache[key]=out;
 }
+// both cities outside India
+function genAbroad(f,t,r,df,noise,mk){
+  const d=km(f,t),depL=()=>30+Math.floor(r()*282)*5,net=k=>NETX[k][1].split(' '),reach=(k,c)=>NETX[k][0]===c||net(k).includes(c);
+  // non-stop: the airline's hub is at one end and it flies to the other end
+  const ns=Object.keys(NETX).filter(k=>(NETX[k][0]===f&&net(k).includes(t))||(NETX[k][0]===t&&net(k).includes(f)));
+  for(const k of ns){const a=A(k),n=1+Math.floor(r()*(d<3000?3:2));for(let i=0;i<n;i++)mk(chain([f,t],[a],depL(),r),baseI(d)*a.m*df*noise())}
+  // one stop through an airline's hub
+  const via=[];
+  for(const k of Object.keys(NETX)){const H=NETX[k][0];if(H===f||H===t||!reach(k,f)||!reach(k,t))continue;via.push([km(f,H)+km(H,t),H,[A(k),A(k)]])}
+  // one stop in India on Air India
+  for(const H of ['DEL','BOM'])if(INT[f]&&INT[t]&&INT[f].c.includes('AI')&&INT[t].c.includes('AI')&&INT[f].ns.includes(H)&&INT[t].ns.includes(H))via.push([km(f,H)+km(H,t),H,[A('AI'),A('AI')]]);
+  via.sort((a,b)=>a[0]-b[0]);
+  const good=via.filter(v=>v[0]<=1.45*d),use=good.length?good:ns.length?[]:via.slice(0,2);
+  for(const [len,H,airs] of use){const n=ns.length&&len>1.15*d?1:1+Math.floor(r()*2),pen=ns.length?.95:.8;
+    for(let i=0;i<n;i++)mk(chain([f,H,t],airs,depL(),r),(baseI(km(f,H))+baseI(km(H,t)))*.62*((airs[0].m+airs[1].m)/2)*pen*df*noise())}
+  // nothing yet: two stops through two hubs
+  if(!ns.length&&!use.length){let best=null;
+    for(const k1 of Object.keys(NETX))for(const k2 of Object.keys(NETX)){const H1=NETX[k1][0],H2=NETX[k2][0];
+      if(H1===H2||[H1,H2].some(h=>h===f||h===t)||!net(k1).includes(f)&&H1!==f||!reach(k1,H2)&&!reach(k2,H1)||!net(k2).includes(t))continue;
+      const L=km(f,H1)+km(H1,H2)+km(H2,t);if(!best||L<best[0])best=[L,H1,H2,k1,k2]}
+    if(best)for(let i=0;i<2;i++){const [,H1,H2,k1,k2]=best,a1=A(k1),a2=A(k2);
+      mk(chain([f,H1,H2,t],[a1,a1,a2],depL(),r),(baseI(km(f,H1))+baseI(km(H1,H2))+baseI(km(H2,t)))*.5*a1.m*df*noise())}}
+}
 function genIntl(f,t,r,df,noise,mk){
+  if(isInt(f)&&isInt(t))return genAbroad(f,t,r,df,noise,mk);
   const X=isInt(f)?f:t,I=X===f?t:f,D=INT[X],d=km(I,X),dir=a=>X===f?[...a].reverse():a;
   const depL=()=>30+Math.floor(r()*282)*5;
   // non-stop
@@ -577,7 +611,7 @@ if(S.ret&&S.ret<S.dep)S.ret='';
 const og=(l,a)=>`<optgroup label="${l}">${a.map(c=>`<option value="${c[0]}">${c[1]} (${c[0]})</option>`).join('')}</optgroup>`;
 const opts=og('India',CITIES.filter(c=>c[5]==='India'))+og('International',CITIES.filter(c=>c[5]!=='India'));
 $('#from').innerHTML=opts;$('#to').innerHTML=opts;
-const POP=[['DEL','BOM'],['BLR','DEL'],['BOM','GOI'],['DEL','DXB'],['BOM','LHR'],['BLR','SIN'],['MAA','KUL'],['DEL','JFK']];
+const POP=[['DEL','BOM'],['BLR','DEL'],['BOM','GOI'],['DEL','DXB'],['BOM','LHR'],['BLR','SIN'],['MAA','KUL'],['DEL','JFK'],['DXB','LHR'],['SIN','SYD']];
 $('#pop').innerHTML=POP.map(([a,b])=>`<button type="button" data-a="${a}" data-b="${b}">${cname(a)} → ${cname(b)}</button>`).join('');
 function fillForm(){
   $('#from').value=S.f;$('#to').value=S.t;$('#dep').value=S.dep;$('#dep').min=today;
@@ -597,7 +631,6 @@ $('#sf').addEventListener('submit',e=>{
   const f=$('#from').value,t=$('#to').value,dep=$('#dep').value,ret=$('#ret').value,trip=document.querySelector('input[name=trip]:checked').value;
   let m='';
   if(f===t)m='From and To must be different cities.';
-  else if(isInt(f)&&isInt(t))m='Choose an Indian city for From or To. International trips start or end in India.';
   else if(!dep||dep<today)m='Choose a departure date from today onwards.';
   else if(trip==='round'&&(!ret||ret<dep))m='Choose a return date on or after the departure date.';
   $('#smsg').textContent=m;if(m)return;
@@ -680,8 +713,8 @@ function renderResults(){
   const firstOf=k=>{const c=[...list].sort(sorters[k])[0];return c?inr(c.p)+' · '+dur(c.du):'—'};
   document.querySelectorAll('#sortbar button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.s===S.sort);b.querySelector('small').textContent=firstOf(b.dataset.s)});
   const legName=S.trip==='round'?(S.leg===0?'Outbound: ':'Return: '):'';
-  const X=isInt(L.f)?L.f:isInt(L.t)?L.t:null;
-  $('#intlnote').hidden=!X;if(X)$('#intlnote').innerHTML=`<b>International trip to ${esc(country(X))}.</b> Times are local at each airport; ${esc(tzTxt(X))}. You need a passport valid for at least 6 months and should check visa rules before booking.`;
+  const X=country(L.f)===country(L.t)?null:isInt(L.t)?L.t:L.f;
+  $('#intlnote').hidden=!X;if(X)$('#intlnote').innerHTML=`<b>International trip to ${esc(country(L.t))}.</b> Times are local at each airport; ${esc(tzTxt(X,X===L.t?L.f:null))}. You need a passport valid for at least 6 months and should check visa rules before booking.`;
   $('#rh').textContent=legName+cname(L.f)+' to '+cname(L.t)+', '+nice(L.date,{weekday:'short',day:'numeric',month:'short'});
   $('#count').textContent=list.length?`${list.length} of ${all.length} flights · ${SORTS.find(s=>s[0]===S.sort)[1].toLowerCase()} first · prices per adult, ${CLS[S.cls][0].toLowerCase()}`:'';
   if(!list.length){$('#list').innerHTML=`<li class="empty"><p><b>No flights match these filters.</b><br>Try clearing a filter or picking another date above.</p><button type="button" class="ghost" data-clear>Clear all filters</button></li>`;return}
@@ -709,8 +742,8 @@ $('#list').addEventListener('click',e=>{
   openBooking();
 });
 
-const passBox=x=>{const X=isInt(x.f)?x.f:x.t,tr=[...new Set(x.via.filter(v=>isInt(v)&&country(v)!==country(X)).map(country))];
-  return `<div class="pass"><h4>Passport, visa and time</h4><p>Passport valid for at least 6 months after your travel dates. Check visa rules for ${country(X)}${tr.length?` and transit rules for ${tr.join(', ')}`:''}.</p><p>Times shown are local at each airport. ${tzTxt(X)}.</p></div>`};
+const passBox=x=>{const X=isInt(x.t)?x.t:x.f,tr=[...new Set(x.via.filter(v=>isInt(v)&&country(v)!==country(X)).map(country))];
+  return `<div class="pass"><h4>Passport, visa and time</h4><p>Passport valid for at least 6 months after your travel dates. Check visa rules for ${country(X)}${tr.length?` and transit rules for ${tr.join(', ')}`:''}.</p><p>Times shown are local at each airport. ${tzTxt(X,X===x.t?x.f:null)}.</p></div>`};
 const ckTxt=x=>`<div><h4>Airport and check-in</h4><p>${x.intl?'Reach the airport 3 hours before. Check-in closes 60 minutes and the gate 20–30 minutes before departure. Allow time for immigration and security.':'Web check-in opens 48 hours before. Bag drop closes 45 minutes and the gate 25 minutes before departure.'}</p><p class="note">Terminals can change; check your ticket.</p></div>`;
 function detailsLive(x){const o=x.o,tot=x.segs.reduce((a,z)=>a+(z.km||0),0);
   return `<details class="fd"><summary>${x.stops?'Flight, connection and fare details':'Flight and fare details'}</summary>
@@ -729,7 +762,7 @@ function detailsLive(x){const o=x.o,tot=x.segs.reduce((a,z)=>a+(z.km||0),0);
 function details(x){if(x.live)return detailsLive(x);
   const tot=x.segs.reduce((a,z)=>a+z.km,0),fly_=x.segs.reduce((a,z)=>a+z.aU-z.dU,0),biz=S.cls==='business',r=(x.intl?RULESI:RULES)[S.cls];
   const meals=[...new Set(x.air.map(a=>(x.air.length>1?a.n+': ':'')+(biz||(x.intl&&a.k==='AI')?'Complimentary meals and drinks':a.meal)))].join('; ');
-  const X=isInt(x.f)?x.f:x.t,tr=[...new Set(x.via.filter(v=>isInt(v)&&country(v)!==country(X)).map(country))];
+  const X=isInt(x.t)?x.t:x.f,tr=[...new Set(x.via.filter(v=>isInt(v)&&country(v)!==country(X)).map(country))];
   return `<details class="fd"><summary>${x.stops?'Flight, connection and fare details':'Flight and fare details'}</summary>
   <ol class="segs">${x.segs.map((s,i)=>{
     const lay=i?s.dU-x.segs[i-1].aU:0,si=isInt(s.f)||isInt(s.t);
@@ -738,7 +771,7 @@ function details(x){if(x.live)return detailsLive(x);
       <div class="tl"><div><b>${tmS(s.dep)}</b><span>${cname(s.f)} (${s.f})</span><small>${term(s.f,s.a,si)}</small></div><div class="tlm"><small>${dur(s.aU-s.dU)}</small><span></span><small>${s.km.toLocaleString('en-IN')} km</small></div><div class="ar"><b>${tmS(s.arr)}</b><span>${cname(s.t)} (${s.t})</span><small>${term(s.t,s.a,si)}</small></div></div>
       <small>${s.a.n} ${s.no} · ${s.ac[0]} · about ${s.ac[1]} seats · ${s.ac[2]} seating · ${CLS[S.cls][0]}</small></div></li>`}).join('')}</ol>
   <div class="info">
-    ${x.intl?`<div class="pass"><h4>Passport, visa and time</h4><p>Passport valid for at least 6 months after your travel dates. Check visa rules for ${esc(country(X))}${tr.length?` and transit rules for ${esc(tr.join(', '))}`:''}.</p><p>Times shown are local at each airport. ${esc(tzTxt(X))}.</p></div>`:''}
+    ${x.intl?`<div class="pass"><h4>Passport, visa and time</h4><p>Passport valid for at least 6 months after your travel dates. Check visa rules for ${esc(country(X))}${tr.length?` and transit rules for ${esc(tr.join(', '))}`:''}.</p><p>Times shown are local at each airport. ${esc(tzTxt(X,X===x.t?x.f:null))}.</p></div>`:''}
     <div><h4>Baggage</h4><p>${(x.intl?BAGI:BAGC)[S.cls]} per traveller.</p><p class="note">${x.air.map(a=>a.n+': '+bagOf(a,x.intl)).join('; ')} in economy.</p><p class="note">Extra check-in bags can be pre-booked with the airline.</p></div>
     <div><h4>Fare rules</h4><p>Date change: ${r[0]}.<br>Cancellation: ${r[1]}; taxes refunded.</p><p class="note">Typical fees. The airline's current rules apply.</p></div>
     <div><h4>On board</h4><p>${esc(meals)}.</p><p>Flying time ${dur(fly_)}${x.stops?`, ${dur(x.du-fly_)} on the ground`:''}.</p></div>
@@ -839,11 +872,10 @@ $('#ins').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!
 function renderDeals(){
   $('#dh').closest('section').hidden=LIVE.on;if(LIVE.on)return;
   $('#dfrom').textContent=cname(S.f);
-  const fi=isInt(S.f);
   const find=c=>{let best=null;for(let i=1;i<=30;i++){const d=addD(today,i),p=minFare(S.f,c[0],d);if(!best||p<best[1])best=[d,p]}return [c[0],...best]};
   const grp=(l,list)=>{const ds2=list.map(find).filter(x=>isFinite(x[2])).sort((a,b)=>a[2]-b[2]).slice(0,8);if(!ds2.length)return '';
     return `<h3 class="dh">${l}</h3>`+ds2.map((x,i)=>`<button type="button" class="deal${i===0?' best':''}" data-t="${x[0]}" data-d="${x[1]}">${i===0?'<span class="badge">Lowest fare</span>':''}<span class="to">${cname(x[0])}</span><small>${isInt(x[0])?country(x[0])+' · ':''}${nice(x[1],{weekday:'short',day:'numeric',month:'short'})} · ${Math.round(km(S.f,x[0])).toLocaleString('en-IN')} km</small><span class="p">${inr(x[2])}</span><small>one way, per adult</small></button>`).join('')};
-  $('#deals').innerHTML=grp('In India',CITIES.filter(c=>c[0]!==S.f&&!isInt(c[0])))+(fi?'':grp('International',CITIES.filter(c=>isInt(c[0]))));
+  $('#deals').innerHTML=grp('In India',CITIES.filter(c=>c[0]!==S.f&&!isInt(c[0])))+grp('International',CITIES.filter(c=>c[0]!==S.f&&isInt(c[0])));
 }
 $('#deals').addEventListener('click',e=>{const b=e.target.closest('.deal');if(!b)return;
   Object.assign(S,{t:b.dataset.t,dep:b.dataset.d,trip:'one',ret:'',leg:0,sel:[],stripC:null,cls:'economy'});fillForm();clearFilters(false);renderAll();$('#rh').scrollIntoView({block:'start'})});
