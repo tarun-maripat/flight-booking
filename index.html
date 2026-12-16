@@ -224,6 +224,9 @@ ul.fls{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .dh:first-child{margin-top:0}
 footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-block:24px;color:var(--mute);font-size:.95rem}
 [hidden]{display:none!important}
+html.live .demo{display:none!important}html:not(.live) .liveonly{display:none!important}
+#bstat{font-weight:700;color:var(--ink)}
+.go:disabled{opacity:.6;cursor:wait}
 .fare{display:inline-block;font-size:.8rem;font-weight:800;padding:3px 9px;border-radius:999px}
 .fare.lo{background:#e3f6ec;color:var(--ok)}.fare.mid{background:var(--soft);color:#1f5fc9}.fare.hi{background:#ffe9e3;color:var(--acct)}
 .spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
@@ -317,7 +320,8 @@ footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-
   <div id="vSearch">
     <section aria-labelledby="fsh">
       <div class="legh"><h2 id="fsh">Fares by date</h2><span class="note" id="fsnote"></span></div>
-      <p class="sub">Lowest one-way fare per adult each day. Green marks the cheapest day in view.</p>
+      <p class="sub demo">Lowest one-way fare per adult each day. Green marks the cheapest day in view.</p>
+      <p class="sub liveonly">Pick a day to search live fares for it.</p>
       <div class="stripbar">
         <button type="button" class="nav" id="sPrev" aria-label="Earlier dates">‹</button>
         <div class="strip" id="strip" role="group" aria-label="Choose a departure date"></div>
@@ -356,7 +360,8 @@ footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-
           <p class="intlnote" id="intlnote" hidden></p>
           <p class="count" id="count" aria-live="polite"></p>
           <ul class="fls" id="list"></ul>
-          <p class="note">Airline names are real. Schedules and fares are estimates from a fare model, not live airline data. No tickets are issued and no payment is taken.</p>
+          <p class="note demo">Demo mode: schedules and fares are estimates from a fare model, not live airline data. Run the Fareway server with your Duffel and Razorpay keys for live fares and real tickets.</p>
+          <p class="note liveonly" id="livenote"></p>
         </div>
       </div>
     </section>
@@ -383,7 +388,7 @@ footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-
           <div class="panel"><h3>Who is travelling?</h3><p class="note" id="idnote">Enter names exactly as on a government photo ID.</p><div id="travs"></div></div>
           <div class="panel"><h3>Contact details</h3><p class="note">We send the ticket and any changes here.</p>
             <div class="row">
-              <div class="f"><label for="mob">Mobile number</label><input id="mob" type="tel" inputmode="numeric" autocomplete="tel-national" aria-describedby="mobh"><span class="hint" id="mobh">10 digits</span></div>
+              <div class="f"><label for="mob">Mobile number</label><input id="mob" type="tel" inputmode="numeric" autocomplete="tel-national" aria-describedby="mobh"><span class="hint" id="mobh">10 digits, or +country code for other countries</span></div>
               <div class="f"><label for="eml">Email</label><input id="eml" type="email" autocomplete="email"></div>
             </div>
           </div>
@@ -391,7 +396,9 @@ footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-
             <button type="button" class="ghost" id="back">Back to flights</button>
             <button type="submit" class="go">Confirm booking</button>
           </div>
-          <p class="note">Demo booking: confirming creates a sample reference. No payment is requested.</p>
+          <p id="bstat" aria-live="polite"></p>
+          <p class="note demo">Demo booking: confirming creates a sample reference. No payment is requested.</p>
+          <p class="note liveonly" id="paynote"></p>
         </div>
         <div class="panel sum" id="sum" aria-label="Trip and fare summary"></div>
       </form>
@@ -416,7 +423,7 @@ footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-
     </section>
   </div>
 </main>
-<footer><div class="wrap">Fareway is a demonstration app. Airlines shown include IndiGo, Air India, Air India Express, Akasa Air, SpiceJet, Emirates, Qatar Airways, Etihad, Singapore Airlines, Lufthansa, British Airways and Virgin Atlantic. Flight numbers, times and fares are estimated, not live.</div></footer>
+<footer><div class="wrap"><span class="liveonly">Fares and tickets come from airlines through Duffel. Payments are processed by Razorpay.</span><span class="demo">Fareway is running in demo mode. Airlines shown include IndiGo, Air India, Air India Express, Akasa Air, SpiceJet, Emirates, Qatar Airways, Etihad, Singapore Airlines, Lufthansa, British Airways and Virgin Atlantic. Flight numbers, times and fares are estimated, not live.</span></div></footer>
 
 <script>
 {
@@ -468,14 +475,17 @@ const METRO=['DEL','BOM','BLR','HYD','MAA','CCU'];
 const CLS={economy:['Economy',1],premium:['Premium economy',1.7],business:['Business',3.2]};
 const TIMES=[['m','Morning','05:00–12:00',300,720],['a','Afternoon','12:00–17:00',720,1020],['e','Evening','17:00–21:00',1020,1260],['n','Night','after 21:00',1260,1440]];
 const SORTS=[['cheap','Cheapest'],['fast','Fastest'],['early','Earliest'],['best','Best value'],['high','Highest fare']];
-const city=c=>CITIES.find(x=>x[0]===c);
+const EXTRA=[];// airports met in live results that are not in CITIES
+const city=c=>CITIES.find(x=>x[0]===c)||EXTRA.find(x=>x[0]===c)||[c,c,0,0,330,'India'];
 const cname=c=>city(c)[1];
 const tz=c=>city(c)[4],isInt=c=>city(c)[5]!=='India',country=c=>city(c)[5];
 const dd=m=>Math.floor(m/1440);
 const tmS=m=>hm(m)+(dd(m)?`<sup> ${dd(m)>0?'+':''}${dd(m)}</sup>`:'');
 const tmT=m=>hm(m)+(dd(m)?` (${dd(m)>0?'+':''}${dd(m)} day)`:'');
 const tzTxt=c=>{const d=tz(c)-330;if(!d)return `${cname(c)} is on the same time as India`;const a=Math.abs(d);return `${cname(c)} is ${Math.floor(a/60)}h${a%60?' '+(a%60)+'m':''} ${d>0?'ahead of':'behind'} India`};
-const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+let CUR='INR';
+const money=(n,c)=>{try{return new Intl.NumberFormat('en-IN',{style:'currency',currency:c||'INR',minimumFractionDigits:0,maximumFractionDigits:0}).format(n)}catch(e){return (c||'')+' '+Math.round(n)}};
+const inr=n=>money(n,CUR);
 const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const dur=m=>Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -556,7 +566,7 @@ function genIntl(f,t,r,df,noise,mk){
 const stopsLbl=n=>n?n+' stop'+(n>1?'s':''):'Non-stop';
 const airName=x=>x.air.map(a=>a.n).join(' + ');
 const minFare=(f,t,date)=>{const g=gen(f,t,date);return g.length?Math.min(...g.map(x=>x.fare)):Infinity};
-const price=fl=>Math.round(fl.fare*CLS[S.cls][1]/10)*10-1;
+const price=fl=>fl.live?Math.round(fl.fare):Math.round(fl.fare*CLS[S.cls][1]/10)*10-1;
 
 const def={f:'DEL',t:'BOM',dep:addD(today,6),ret:'',trip:'one',pax:1,cls:'economy'};
 const S=Object.assign({},def,store.get('fb-search',{}),{sort:'cheap',stops:[],times:[],air:[],max:null,leg:0,sel:[],stripC:null});
@@ -608,8 +618,9 @@ function renderStrip(){
   let start=addD(S.stripC,-3);
   const minStart=S.leg===1?S.dep:today;if(start<minStart)start=minStart;
   const days=[...Array(7)].map((_,i)=>addD(start,i));
-  const fares=days.map(d=>minFare(L.f,L.t,d));const lo=Math.min(...fares);
-  $('#strip').innerHTML=days.map((d,i)=>`<button type="button" data-d="${d}" aria-pressed="${d===L.date}" class="${fares[i]===lo?'low':''}" aria-label="${nice(d,{weekday:'long',day:'numeric',month:'long'})}, from ${inr(fares[i]*CLS[S.cls][1])}${fares[i]===lo?', cheapest day in view':''}"><small>${nice(d,{weekday:'short'})}</small><span>${nice(d,{day:'numeric',month:'short'})}</span><b>${inr(fares[i]*CLS[S.cls][1])}</b></button>`).join('');
+  const fares=LIVE.on?days.map(()=>null):days.map(d=>minFare(L.f,L.t,d)),lo=LIVE.on?-1:Math.min(...fares);
+  const pr=i=>fares[i]==null?'':inr(fares[i]*CLS[S.cls][1]);
+  $('#strip').innerHTML=days.map((d,i)=>`<button type="button" data-d="${d}" aria-pressed="${d===L.date}" class="${fares[i]===lo?'low':''}" aria-label="${nice(d,{weekday:'long',day:'numeric',month:'long'})}${pr(i)?', from '+pr(i):''}${fares[i]===lo?', cheapest day in view':''}"><small>${nice(d,{weekday:'short'})}</small><span>${nice(d,{day:'numeric',month:'short'})}</span><b>${pr(i)||'Search'}</b></button>`).join('');
   $('#sPrev').disabled=start<=minStart;
   $('#fsnote').textContent=cname(L.f)+' → '+cname(L.t);
   renderInsight();
@@ -634,7 +645,16 @@ $('#fReset').addEventListener('click',()=>clearFilters());
 if(matchMedia('(max-width:900px)').matches)$('#fdet').open=false;
 
 function renderResults(){
-  const L=leg();const all=gen(L.f,L.t,L.date).map(x=>({...x,p:price(x)}));
+  const L=leg();
+  if(LIVE.on){const k=lk(L);
+    if(!LIVE.res[k]){
+      $('#rh').textContent=cname(L.f)+' to '+cname(L.t)+', '+nice(L.date,{weekday:'short',day:'numeric',month:'short'});
+      $('#spread').innerHTML='';$('#count').textContent='';$('#intlnote').hidden=true;
+      $('#list').innerHTML=`<li class="empty">${LIVE.err[k]?`<p><b>${esc(LIVE.err[k])}</b></p><button type="button" class="ghost" data-retry>Try again</button>`:'<p><b>Searching airlines for live fares…</b><br>This can take up to 20 seconds.</p>'}</li>`;
+      if(!LIVE.err[k])loadLive(L);return}
+    if(LIVE.res[k][0])CUR=LIVE.res[k][0].cur}
+  const all=getFl(L).map(x=>({...x,p:price(x)}));
+  if(!all.length){$('#spread').innerHTML='';$('#count').textContent='';$('#list').innerHTML=`<li class="empty"><p><b>No flights found for this day.</b><br>Try another date above.</p></li>`;return}
   const hi=Math.max(...all.map(x=>x.p)),lo=Math.min(...all.map(x=>x.p));
   const step=Math.max(100,Math.round((hi-lo)/20/100)*100)||100;
   const sMin=Math.floor(lo/100)*100,sMax=Math.ceil(hi/100)*100;
@@ -645,7 +665,7 @@ function renderResults(){
   // airline list with min price
   const sn=[0,1,2].filter(n=>all.some(x=>x.stops===n));
   $('#fStops').innerHTML=sn.map(n=>`<label class="chk"><input type="checkbox" value="${n}" ${S.stops.includes(n)?'checked':''}><span>${stopsLbl(n)}</span><em>${inr(Math.min(...all.filter(x=>x.stops===n).map(x=>x.p)))}</em></label>`).join('');
-  const al=ALL.filter(a=>all.some(x=>x.air.includes(a))).map(a=>[a,Math.min(...all.filter(x=>x.air.includes(a)).map(x=>x.p))]).sort((a,b)=>a[1]-b[1]);
+  const al=[...new Set(all.flatMap(x=>x.air))].map(a=>[a,Math.min(...all.filter(x=>x.air.includes(a)).map(x=>x.p))]).sort((a,b)=>a[1]-b[1]);
   $('#fAir').innerHTML=al.map(([a,p])=>`<label class="chk"><input type="checkbox" value="${a.k}" ${S.air.includes(a.k)?'checked':''}><span>${a.n}</span><em>${inr(p)}</em></label>`).join('');
   document.querySelectorAll('#fTimes button').forEach(b=>b.setAttribute('aria-pressed',S.times.includes(b.dataset.t)));
   let list=all.filter(x=>(!S.stops.length||S.stops.includes(x.stops))&&x.p<=S.max&&(!S.air.length||x.air.some(a=>S.air.includes(a.k)))&&(!S.times.length||S.times.some(k=>{const t=TIMES.find(z=>z[0]===k);return x.dep>=t[3]&&x.dep<t[4]})));
@@ -681,14 +701,32 @@ function renderResults(){
 }
 $('#list').addEventListener('click',e=>{
   if(e.target.closest('[data-clear]')){clearFilters();return}
+  if(e.target.closest('[data-retry]')){LIVE.err[lk(leg())]=null;renderResults();return}
   const b=e.target.closest('.sel');if(!b)return;
-  const L=leg();const fl=gen(L.f,L.t,L.date).find(x=>x.id===b.dataset.id);
+  const L=leg();const fl=getFl(L).find(x=>x.id===b.dataset.id);
   S.sel[S.leg]={...fl,p:price(fl)};
   if(S.trip==='round'&&S.leg===0){S.leg=1;S.stripC=null;clearFilters(false);renderStrip();renderResults();$('#rh').scrollIntoView({block:'start'});$('#count').setAttribute('tabindex','-1');$('#count').focus();return}
   openBooking();
 });
 
-function details(x){
+const passBox=x=>{const X=isInt(x.f)?x.f:x.t,tr=[...new Set(x.via.filter(v=>isInt(v)&&country(v)!==country(X)).map(country))];
+  return `<div class="pass"><h4>Passport, visa and time</h4><p>Passport valid for at least 6 months after your travel dates. Check visa rules for ${country(X)}${tr.length?` and transit rules for ${tr.join(', ')}`:''}.</p><p>Times shown are local at each airport. ${tzTxt(X)}.</p></div>`};
+const ckTxt=x=>`<div><h4>Airport and check-in</h4><p>${x.intl?'Reach the airport 3 hours before. Check-in closes 60 minutes and the gate 20–30 minutes before departure. Allow time for immigration and security.':'Web check-in opens 48 hours before. Bag drop closes 45 minutes and the gate 25 minutes before departure.'}</p><p class="note">Terminals can change; check your ticket.</p></div>`;
+function detailsLive(x){const o=x.o,tot=x.segs.reduce((a,z)=>a+(z.km||0),0);
+  return `<details class="fd"><summary>${x.stops?'Flight, connection and fare details':'Flight and fare details'}</summary>
+  <ol class="segs">${x.segs.map((s,i)=>{const lay=i?s.dU-x.segs[i-1].aU:0;
+    return (i?`<li class="lay">Change planes in ${cname(s.f)} · ${dur(lay)} layover${lay<75?' (short connection, walk quickly)':lay>240?' (long layover)':''}. One ticket: bags are normally checked through to ${cname(x.t)}</li>`:'')+
+    `<li class="sg"><span class="logo" style="background:${s.a.c}" aria-hidden="true">${s.a.k}</span><div class="sgd">
+      <div class="tl"><div><b>${tmS(s.dep)}</b><span>${cname(s.f)} (${s.f})</span><small>${s.ft?'Terminal '+s.ft:'Terminal not stated'}</small></div><div class="tlm"><small>${dur(s.aU-s.dU)}</small><span></span><small>${s.km?s.km.toLocaleString('en-IN')+' km':''}</small></div><div class="ar"><b>${tmS(s.arr)}</b><span>${cname(s.t)} (${s.t})</span><small>${s.tt?'Terminal '+s.tt:'Terminal not stated'}</small></div></div>
+      <small>${s.a.n} ${s.no}${s.op&&s.op!==s.a.n?' · operated by '+s.op:''} · ${s.ac[0]}${s.cabin?' · '+s.cabin:''}</small></div></li>`}).join('')}</ol>
+  <div class="info">${x.intl?passBox(x):''}
+    <div><h4>Baggage</h4><p>${bagTxt(x.segs[0].bags)} per traveller.</p><p class="note">From the airline's fare.</p></div>
+    <div><h4>Fare rules</h4><p>Date change: ${condTxt(o.conditions.change)}.<br>Cancellation: ${condTxt(o.conditions.refund)}.</p><p class="note">From the airline's fare conditions.</p></div>
+    <div><h4>Price</h4><p>${inr(x.total)} in total for ${S.pax} traveller${S.pax>1?'s':''}, including ${inr(x.tax)} taxes and fees.</p><p class="note">Live price, held until ${new Date(o.expires_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}.</p></div>
+    ${ckTxt(x)}
+    <div><h4>Trip facts</h4><p>${tot?tot.toLocaleString('en-IN')+' km in total':'Distance not stated'}${o.total_emissions_kg?` · about ${Number(o.total_emissions_kg).toLocaleString('en-IN')} kg CO₂ per traveller (airline estimate)`:''}.</p></div>
+  </div></details>`}
+function details(x){if(x.live)return detailsLive(x);
   const tot=x.segs.reduce((a,z)=>a+z.km,0),fly_=x.segs.reduce((a,z)=>a+z.aU-z.dU,0),biz=S.cls==='business',r=(x.intl?RULESI:RULES)[S.cls];
   const meals=[...new Set(x.air.map(a=>(x.air.length>1?a.n+': ':'')+(biz||(x.intl&&a.k==='AI')?'Complimentary meals and drinks':a.meal)))].join('; ');
   const X=isInt(x.f)?x.f:x.t,tr=[...new Set(x.via.filter(v=>isInt(v)&&country(v)!==country(X)).map(country))];
@@ -708,8 +746,63 @@ function details(x){
     <div><h4>Trip facts</h4><p>${tot.toLocaleString('en-IN')} km in total · about ${Math.round(tot*.1).toLocaleString('en-IN')} kg CO₂ per traveller (estimate).</p><p>${x.seats<5?`Only ${x.seats} seat${x.seats>1?'s':''} left at this fare.`:'Seats available at this fare.'}</p></div>
   </div></details>`}
 
+/* --- live mode: the Fareway server talks to Duffel and Razorpay --- */
+const LIVE={on:false,test:false,pay:'',res:{},busy:{},err:{}};
+const lk=L=>[L.f,L.t,L.date,S.cls,S.pax].join('|');
+const getFl=L=>LIVE.on?(LIVE.res[lk(L)]||[]):gen(L.f,L.t,L.date);
+const RN=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region'})}catch(e){return null}})();
+const off=(z,iso)=>{try{const v=new Intl.DateTimeFormat('en-US',{timeZone:z,timeZoneName:'longOffset'}).formatToParts(new Date(iso+'Z')).find(p=>p.type==='timeZoneName').value;const m=v.match(/GMT([+-])(\d\d):?(\d\d)?/);return m?(m[1]==='-'?-1:1)*(+m[2]*60+(+m[3]||0)):0}catch(e){return 0}};
+const lmin=(iso,base)=>Math.round((pd(iso.slice(0,10))-pd(base))/864e5)*1440+(+iso.slice(11,13))*60+(+iso.slice(14,16));
+function regAP(a){const k=esc(a.iata_code);if(CITIES.some(x=>x[0]===k)||EXTRA.some(x=>x[0]===k))return k;
+  const cc=a.iata_country_code;EXTRA.push([k,esc(a.city_name||a.name||k),+a.latitude||0,+a.longitude||0,off(a.time_zone,new Date().toISOString().slice(0,19)),cc==='IN'?'India':esc((RN&&cc&&RN.of(cc))||cc||'abroad')]);return k}
+const LIVEAIR={};
+const carrier=c=>{const k=String(c&&c.iata_code||'??');const known=ALL.find(a=>a.k===k);if(known)return known;
+  return LIVEAIR[k]||(LIVEAIR[k]={n:esc(c&&c.name||k),k:esc(k.slice(0,3)),c:`hsl(${hash(k)%360} 55% 32%)`,m:1,bag:'',ac:[],meal:'Check with the airline'})};
+const bagTxt=b=>{const n=t=>(b||[]).filter(x=>x.type===t).reduce((s,x)=>s+(+x.quantity||0),0),ch=n('checked'),co=n('carry_on');
+  return `${ch?ch+' checked bag'+(ch>1?'s':''):'No checked bag included'}, ${co?co+' cabin bag'+(co>1?'s':''):'cabin bag rules set by the airline'}`};
+const condTxt=c=>!c?'check with the airline':c.allowed?(+c.penalty_amount>0?'allowed for a fee of '+money(+c.penalty_amount,c.penalty_currency):'allowed with no fee (fare difference may apply)'):'not allowed';
+function mapOffer(o,L){
+  const segs=o.slices[0].segments.map(g=>{const a=carrier(g.carrier),f=regAP(g.origin),t=regAP(g.destination);
+    const dep=lmin(g.departing_at,L.date),arr=lmin(g.arriving_at,L.date);
+    return {a,no:esc(a.k+' '+(g.flight_number||'')),f,t,dep,arr,dU:dep-off(g.origin.time_zone,g.departing_at),aU:arr-off(g.destination.time_zone,g.arriving_at),
+      km:g.distance?Math.round(g.distance):0,ac:[g.aircraft?esc(g.aircraft):'Aircraft not stated'],ft:g.origin_terminal?esc(g.origin_terminal):'',tt:g.destination_terminal?esc(g.destination_terminal):'',
+      op:g.operating_carrier?esc(g.operating_carrier):'',cabin:g.cabin?esc(g.cabin):'',bags:g.baggage}});
+  const air=[...new Set(segs.map(s=>s.a))],x=segs.at(-1),total=+o.total_amount;
+  return {id:esc(o.id),live:true,o,segs,a:segs[0].a,air,self:false,intl:segs.some(s=>isInt(s.f)||isInt(s.t)),f:segs[0].f,t:x.t,date:L.date,dep:segs[0].dep,arr:x.arr,
+    du:x.aU-segs[0].dU,stops:segs.length-1,via:segs.slice(1).map(s=>s.f),fare:total/S.pax,total,tax:+o.tax_amount||0,cur:esc(o.total_currency),seats:9,no:segs.map(s=>s.no).join(' + ')};
+}
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.');return j}
+async function loadLive(L){const k=lk(L);if(LIVE.busy[k])return;LIVE.busy[k]=1;
+  try{const j=await post('/api/search',{origin:L.f,destination:L.t,departure_date:L.date,adults:S.pax,cabin:S.cls});LIVE.res[k]=j.offers.map(o=>mapOffer(o,L))}
+  catch(e){LIVE.err[k]=e.message}finally{LIVE.busy[k]=0}
+  if(lk(leg())===k&&!$('#vSearch').hidden)renderResults()}
+function loadScript(src){return new Promise((ok,no)=>{if(window.Razorpay)return ok();const el=document.createElement('script');el.src=src;el.onload=ok;
+  el.onerror=()=>no(new Error('The payment window could not load. Check your connection and try again.'));document.head.appendChild(el)})}
+async function razorpayPay(c,contact){await loadScript('https://checkout.razorpay.com/v1/checkout.js');
+  return new Promise((ok,no)=>{const r=new window.Razorpay({key:c.key_id,order_id:c.razorpay_order_id,amount:c.amount_minor,currency:c.currency,name:'Fareway',
+    description:S.sel.map(x=>x.f+' to '+x.t).join(', '),prefill:{email:contact.email,contact:contact.phone},handler:ok,
+    modal:{ondismiss:()=>no(new Error('Payment was cancelled. You have not been charged.'))}});
+    r.on('payment.failed',e=>no(new Error('Payment failed: '+((e.error&&e.error.description)||'please try another method')+'.')));r.open()})}
+async function bookLive(P,contact){const btn=$('#bf .go'),st=$('#bstat');btn.disabled=true;
+  try{const ids=S.sel.map(x=>x.id);
+    st.textContent='Checking the latest fare with the airline…';
+    const c=await post('/api/checkout',{offer_ids:ids});CUR=c.currency;
+    let pay=null;
+    if(c.payment==='razorpay'){st.textContent=`Final fare ${inr(+c.total_amount)}. Complete the payment in the secure window.`;pay=await razorpayPay(c,contact);st.textContent='Payment received. Booking with the airline…'}
+    else st.textContent='Booking with the airline…';
+    const b=await post('/api/book',{offer_ids:ids,passengers:P,contact,payment:pay});
+    st.textContent='';confirmBooking(b,P,contact);
+  }catch(e){st.textContent=e.message}finally{btn.disabled=false}}
+if(/^https?:$/.test(location.protocol))fetch('/api/config').then(r=>r.ok?r.json():null).then(c=>{if(!c||!c.live)return;
+  Object.assign(LIVE,{on:true,test:c.test,pay:c.payments});document.documentElement.classList.add('live');
+  $('#livenote').textContent=c.test?'Duffel test mode: fares come from Duffel test airlines and no real tickets are issued.':'Live fares from airlines through Duffel. Prices include taxes for all travellers.';
+  $('#paynote').textContent=c.payments==='razorpay'?'Pay securely with Razorpay (UPI, cards or net banking). Your ticket is issued straight after payment.':c.payments==='none-test-mode'?'Test mode: no payment is taken and the booking is a Duffel test order.':'Online payment is not set up on this server yet, so booking is turned off.';
+  if($('#vSearch').hidden===false)renderAll()}).catch(()=>{});
+
 /* --- fare insight --- */
 function renderInsight(){
+  $('#ih').closest('section').hidden=LIVE.on;if(LIVE.on)return;
   const L=leg(),k=CLS[S.cls][1],opts=gen(L.f,L.t,L.date);
   const p0=Math.min(...opts.map(x=>x.fare))*k;
   const start=S.leg===1?S.dep:today;
@@ -744,6 +837,7 @@ $('#ins').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!
 
 /* --- deals --- */
 function renderDeals(){
+  $('#dh').closest('section').hidden=LIVE.on;if(LIVE.on)return;
   $('#dfrom').textContent=cname(S.f);
   const fi=isInt(S.f);
   const find=c=>{let best=null;for(let i=1;i<=30;i++){const d=addD(today,i),p=minFare(S.f,c[0],d);if(!best||p<best[1])best=[d,p]}return [c[0],...best]};
@@ -756,11 +850,27 @@ $('#deals').addEventListener('click',e=>{const b=e.target.closest('.deal');if(!b
 
 /* --- booking --- */
 function segHTML(x,label){return `<div class="seg"><b>${label}</b><div>${cname(x.f)} → ${cname(x.t)}</div><div class="note">${nice(x.date,{weekday:'long',day:'numeric',month:'long'})} · ${tmT(x.dep)}–${tmT(x.arr)}${x.intl?' local':''} · ${dur(x.du)} · ${stopsLbl(x.stops)}${x.stops?' via '+x.via.map(cname).join(', '):''} · ${CLS[S.cls][0]}</div>${x.segs.map((s,i)=>`<div class="note">${i?`Layover ${dur(s.dU-x.segs[i-1].aU)} in ${cname(s.f)}. `:''}${s.a.n} ${s.no}: ${s.f} ${tmT(s.dep)} → ${s.t} ${tmT(s.arr)}</div>`).join('')}${x.self?'<div class="note xfer">Self-transfer: collect bags and check in again at the connecting airport.</div>':''}</div>`}
-function totals(){const base=S.sel.reduce((s,x)=>s+x.p,0)*S.pax;const tax=Math.round(base*(S.sel.some(x=>x.intl)?.16:.12));return{base,tax,tot:base+tax}}
+function totals(){if(S.sel.some(x=>x.live)){const tot=S.sel.reduce((s,x)=>s+x.total,0),tax=S.sel.reduce((s,x)=>s+x.tax,0);return{base:tot-tax,tax,tot}}
+  const base=S.sel.reduce((s,x)=>s+x.p,0)*S.pax;const tax=Math.round(base*(S.sel.some(x=>x.intl)?.16:.12));return{base,tax,tot:base+tax}}
 function openBooking(){
   const T=totals();const legs=S.sel.map((x,i)=>segHTML(x,S.sel.length>1?(i?'Return':'Outbound'):'Flight')).join('');
-  $('#sum').innerHTML=`<h3>Your trip</h3>${legs}<dl><dt>Base fare (${S.pax} × ${inr(S.sel.reduce((s,x)=>s+x.p,0))})</dt><dd>${inr(T.base)}</dd><dt>Taxes, airport and fuel fees</dt><dd>${inr(T.tax)}</dd><dt class="tot">Total</dt><dd>${inr(T.tot)}</dd></dl><p class="note">Baggage per traveller: ${[...new Set(S.sel.flatMap(x=>x.air))].map(a=>a.n+': '+bagOf(a,S.sel.some(x=>x.intl))).join('; ')}. No convenience fee.</p><button type="button" class="ghost" id="chg" style="width:100%">Change flight</button>`;
-  const old=[...document.querySelectorAll('#travs .trav')].map(t=>({n:t.querySelector('[data-n]').value,a:t.querySelector('[data-a]').value,g:t.querySelector('[data-g]').value}));
+  $('#sum').innerHTML=`<h3>Your trip</h3>${legs}<dl><dt>Base fare${LIVE.on?` (${S.pax} traveller${S.pax>1?'s':''})`:` (${S.pax} × ${inr(S.sel.reduce((s,x)=>s+x.p,0))})`}</dt><dd>${inr(T.base)}</dd><dt>Taxes, airport and fuel fees</dt><dd>${inr(T.tax)}</dd><dt class="tot">Total</dt><dd>${inr(T.tot)}</dd></dl><p class="note">Baggage per traveller: ${LIVE.on?S.sel.map(x=>bagTxt(x.segs[0].bags)).join('; '):[...new Set(S.sel.flatMap(x=>x.air))].map(a=>a.n+': '+bagOf(a,S.sel.some(x=>x.intl))).join('; ')}. No convenience fee.</p><button type="button" class="ghost" id="chg" style="width:100%">Change flight</button>`;
+  $('#bstat').textContent='';
+  if(LIVE.on){const docs=S.sel.some(x=>x.o.passenger_identity_documents_required);
+    const cc=['IN','US','GB','AE','SG','AU','CA','DE','FR','NP','LK','MY','TH','QA','SA','BD'].map(c=>`<option value="${c}">${esc((RN&&RN.of(c))||c)}</option>`).join('');
+    $('#travs').innerHTML=[...Array(S.pax)].map((_,i)=>`<fieldset class="trav"><legend>Adult ${i+1}</legend><div class="row">
+      <div class="f"><label for="tt${i}">Title</label><select id="tt${i}" data-t><option value="">Select</option><option value="mr">Mr</option><option value="ms">Ms</option><option value="mrs">Mrs</option><option value="miss">Miss</option><option value="dr">Dr</option></select></div>
+      <div class="f"><label for="tf${i}">First name</label><input id="tf${i}" data-gn autocomplete="${i?'off':'given-name'}"></div>
+      <div class="f"><label for="tl${i}">Last name</label><input id="tl${i}" data-fn autocomplete="${i?'off':'family-name'}"></div>
+      <div class="f"><label for="tb${i}">Date of birth</label><input id="tb${i}" data-b type="date" max="${today}"></div>
+      <div class="f"><label for="tg${i}">Gender</label><select id="tg${i}" data-g aria-describedby="tg${i}h"><option value="">Select</option><option value="f">Female</option><option value="m">Male</option></select><span class="hint" id="tg${i}h">As on the passport or ID</span></div>
+      ${docs?`<div class="f"><label for="pn${i}">Passport number</label><input id="pn${i}" data-pn autocomplete="off"></div>
+      <div class="f"><label for="pc${i}">Passport issued by</label><select id="pc${i}" data-pc>${cc}</select></div>
+      <div class="f"><label for="pe${i}">Passport expiry</label><input id="pe${i}" data-pe type="date" min="${today}"></div>`:''}
+    </div></fieldset>`).join('');
+    $('#idnote').textContent='Enter names exactly as on each '+(S.sel.some(x=>x.intl)?'passport':'government photo ID')+'. The airline receives these details.';
+    $('#errsum').innerHTML='';show('book');$('#bh').focus();return}
+  const old=[...document.querySelectorAll('#travs .trav')].filter(t=>t.querySelector('[data-n]')).map(t=>({n:t.querySelector('[data-n]').value,a:t.querySelector('[data-a]').value,g:t.querySelector('[data-g]').value}));
   $('#travs').innerHTML=[...Array(S.pax)].map((_,i)=>`<fieldset class="trav"><legend>Adult ${i+1}</legend><div class="row">
     <div class="f"><label for="tn${i}">Full name</label><input id="tn${i}" data-n autocomplete="${i?'off':'name'}" value="${esc(old[i]?.n||'')}"></div>
     <div class="f"><label for="ta${i}">Age</label><input id="ta${i}" data-a type="number" inputmode="numeric" min="12" max="120" value="${esc(old[i]?.a||'')}"></div>
@@ -778,36 +888,52 @@ function fieldErr(el,msg){const p=el.parentElement;p.querySelector('.er')?.remov
 $('#bf').addEventListener('submit',e=>{
   e.preventDefault();const errs=[];
   const chk=(el,msg)=>{fieldErr(el,msg);if(msg)errs.push([el,msg])};
-  document.querySelectorAll('#travs .trav').forEach((t,i)=>{
+  const P=[];
+  if(LIVE.on)document.querySelectorAll('#travs .trav').forEach((t,i)=>{const q=x=>t.querySelector(x),who=`Adult ${i+1}`,NM=/^[A-Za-z][A-Za-z' .-]{0,39}$/;
+    const ti=q('[data-t]'),gn=q('[data-gn]'),fn=q('[data-fn]'),b=q('[data-b]'),g=q('[data-g]'),pn=q('[data-pn]'),pc=q('[data-pc]'),pe=q('[data-pe]');
+    const age=b.value?(pd(today)-pd(b.value))/(365.25*864e5):-1,last=S.sel.at(-1).date;
+    chk(ti,!ti.value?`${who}: choose a title`:'');
+    chk(gn,!NM.test(gn.value.trim())?`${who}: enter the first name in English letters`:'');
+    chk(fn,!NM.test(fn.value.trim())?`${who}: enter the last name in English letters`:'');
+    chk(b,!(age>=18&&age<120)?`${who}: enter a date of birth (18 or older)`:'');
+    chk(g,!g.value?`${who}: choose a gender`:'');
+    if(pn){chk(pn,!/^[A-Z0-9]{5,20}$/i.test(pn.value.trim())?`${who}: enter the passport number`:'');chk(pe,!(pe.value&&pe.value>last)?`${who}: enter a passport expiry after your travel date`:'')}
+    P.push({title:ti.value,given_name:gn.value.trim(),family_name:fn.value.trim(),born_on:b.value,gender:g.value,...(pn?{passport:{number:pn.value.trim(),country:pc.value,expires_on:pe.value}}:{})})});
+  else document.querySelectorAll('#travs .trav').forEach((t,i)=>{
     const n=t.querySelector('[data-n]'),a=t.querySelector('[data-a]'),g=t.querySelector('[data-g]');
     chk(n,n.value.trim().split(/\s+/).filter(Boolean).length<2?`Adult ${i+1}: enter first and last name`:'');
     chk(a,!(+a.value>=12&&+a.value<=120)?`Adult ${i+1}: enter an age from 12 to 120`:'');
     chk(g,!g.value?`Adult ${i+1}: choose a gender`:'');
   });
   const mob=$('#mob'),eml=$('#eml');
-  chk(mob,!/^[6-9]\d{9}$/.test(mob.value.replace(/\D/g,'').slice(-10))||mob.value.replace(/\D/g,'').length<10?'Enter a 10-digit mobile number':'');
+  const phone=toPhone(mob.value);
+  chk(mob,!phone?'Enter a 10-digit Indian mobile number, or an international number starting with +':'');
   chk(eml,!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eml.value.trim())?'Enter an email address like name@example.com':'');
   if(errs.length){$('#errsum').innerHTML=`<div class="errsum" role="alert" tabindex="-1"><b>Please fix ${errs.length} thing${errs.length>1?'s':''}:</b><ul>${errs.map(([el,m])=>`<li><a href="#${el.id}">${esc(m)}</a></li>`).join('')}</ul></div>`;$('#errsum .errsum').focus();return}
-  confirmBooking();
+  if(LIVE.on)bookLive(P,{email:eml.value.trim(),phone});else confirmBooking();
 });
+function toPhone(v){const t=v.trim(),d=t.replace(/\D/g,'');if(t.startsWith('+'))return /^\d{8,15}$/.test(d)?'+'+d:null;const n=d.replace(/^(91|0)(?=\d{10}$)/,'');return /^[6-9]\d{9}$/.test(n)?'+91'+n:null}
 $('#errsum').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$(a.getAttribute('href')).focus()});
 
 let lastText='';
-function confirmBooking(){
-  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const ref=[...Array(6)].map(()=>chars[Math.floor(Math.random()*chars.length)]).join('');
-  const names=[...document.querySelectorAll('#travs [data-n]')].map(n=>n.value.trim());
-  const T=totals();
+function confirmBooking(b,P){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const ref=b?b.orders.map(o=>String(o.booking_reference)).join(' / '):[...Array(6)].map(()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+  const names=P?P.map(p=>p.given_name+' '+p.family_name):[...document.querySelectorAll('#travs [data-n]')].map(n=>n.value.trim());
+  const T=b?{tot:+b.total_amount}:totals();if(b)CUR=b.currency;
   $('#ref').textContent=ref;$('#stubr').textContent=S.sel.map(x=>x.f+' → '+x.t).join(' · ');
-  $('#conf').innerHTML=`<p>Your ticket has been issued. A copy goes to <b>${esc($('#eml').value.trim())}</b>.</p>${S.sel.map((x,i)=>segHTML(x,S.sel.length>1?(i?'Return':'Outbound'):'Flight')).join('')}<p><b>Travellers:</b> ${names.map(esc).join(', ')}</p><p><b>Total paid:</b> ${inr(T.tot)} <span class="note">(demo, nothing charged)</span></p>`;
+  const tk=b?b.orders.map((o,i)=>`<p><b>${S.sel.length>1?(i?'Return':'Outbound')+' ':''}airline booking reference (PNR):</b> ${esc(o.booking_reference)}${o.tickets.length?` · e-ticket ${o.tickets.map(esc).join(', ')}`:''}</p>`).join(''):'';
+  const head=!b?`<p>Your ticket has been issued. A copy goes to <b>${esc($('#eml').value.trim())}</b>.</p>`:b.test?`<p><b>Test booking made in Duffel test mode.</b> No real ticket was issued and nothing was charged.</p>`:`<p>Your booking is confirmed with the airline. Use the booking reference below to check in. Details go to <b>${esc($('#eml').value.trim())}</b>.</p>`;
+  $('#conf').innerHTML=`${head}${tk}${S.sel.map((x,i)=>segHTML(x,S.sel.length>1?(i?'Return':'Outbound'):'Flight')).join('')}<p><b>Travellers:</b> ${names.map(esc).join(', ')}</p><p><b>Total paid:</b> ${inr(T.tot)} ${!b?'<span class="note">(demo, nothing charged)</span>':b.test?'<span class="note">(test, nothing charged)</span>':''}</p>`;
   lastText=`Booking reference ${ref}\n`+S.sel.map(x=>`${nice(x.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}: `+x.segs.map(s=>`${s.a.n} ${s.no} ${s.f} ${tmT(s.dep)} → ${s.t} ${tmT(s.arr)}`).join(', then ')).join('\n')+`\nTravellers: ${names.join(', ')}\nTotal: ${inr(T.tot)}`;
-  const trips=store.get('fb-trips',[]);trips.unshift({ref,route:S.sel.map(x=>x.f+'→'+x.t).join(', '),date:S.sel[0].date,tot:T.tot,n:S.pax});store.set('fb-trips',trips.slice(0,10));
+  const trips=store.get('fb-trips',[]);trips.unshift({ref,route:S.sel.map(x=>x.f+'→'+x.t).join(', '),date:S.sel[0].date,tot:T.tot,cur:CUR,n:S.pax});store.set('fb-trips',trips.slice(0,10));
   $('#copied').textContent='';show('done');$('#ch').focus();
 }
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('#copied').textContent='Booking details copied.'}catch(e){$('#copied').textContent='Copy is not available here. Your reference is '+$('#ref').textContent+'.'}});
 $('#again').addEventListener('click',()=>{S.leg=0;S.sel=[];S.stripC=null;show('search');renderAll();$('#from').focus()});
 
 function renderTrips(){const t=store.get('fb-trips',[]);$('#tripsSec').hidden=!t.length;
-  $('#trips').innerHTML=t.map(x=>`<li><span><b>${esc(x.ref)}</b> · ${esc(x.route)}</span><span>${esc(nice(x.date))} · ${esc(x.n)} traveller${x.n>1?'s':''} · ${esc(inr(x.tot))}</span></li>`).join('')}
+  $('#trips').innerHTML=t.map(x=>`<li><span><b>${esc(x.ref)}</b> · ${esc(x.route)}</span><span>${esc(nice(x.date))} · ${esc(x.n)} traveller${x.n>1?'s':''} · ${esc(money(x.tot,x.cur||'INR'))}</span></li>`).join('')}
 
 /* --- views --- */
 function show(v){
