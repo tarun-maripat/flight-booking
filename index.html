@@ -253,7 +253,7 @@ footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-
   <div class="wrap">
     <h1>Cheapest flights first, booked in three steps</h1>
     <p class="lead">Domestic and international flights on IndiGo, Air India, Emirates, Qatar Airways and more, sorted by lowest fare.</p>
-    <ul class="facts"><li>16 airlines compared</li><li>14 international destinations</li><li>Non-stop and connecting</li><li>No convenience fee</li></ul>
+    <ul class="facts"><li>17 airlines compared</li><li>14 international destinations</li><li>Non-stop and connecting</li><li>No convenience fee</li></ul>
   </div>
   <svg class="scene" viewBox="0 0 720 360" aria-hidden="true">
     <defs>
@@ -416,7 +416,7 @@ footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-
     </section>
   </div>
 </main>
-<footer><div class="wrap">Fareway is a demonstration app. Airlines shown include IndiGo, Air India, Air India Express, Akasa Air, SpiceJet, Emirates, Qatar Airways, Etihad, Singapore Airlines, Lufthansa and British Airways. Flight numbers, times and fares are estimated, not live.</div></footer>
+<footer><div class="wrap">Fareway is a demonstration app. Airlines shown include IndiGo, Air India, Air India Express, Akasa Air, SpiceJet, Emirates, Qatar Airways, Etihad, Singapore Airlines, Lufthansa, British Airways and Virgin Atlantic. Flight numbers, times and fares are estimated, not live.</div></footer>
 
 <script>
 {
@@ -442,6 +442,7 @@ const FOR=[
  {n:'SriLankan Airlines',k:'UL',c:'#0b5c8a',m:.88,lo:120,hi:199,bag:'30 kg check-in, 7 kg cabin',ac:[['Airbus A320neo',150,'3-3'],['Airbus A330-300',297,'2-4-2',2]],meal:'Complimentary meals and drinks'},
  {n:'Lufthansa',k:'LH',c:'#0a1d3d',m:1.08,lo:750,hi:799,bag:'23 kg check-in, 8 kg cabin',ac:[['Airbus A350-900',293,'3-3-3',2],['Boeing 747-8',364,'3-4-3',2]],meal:'Complimentary meals and drinks'},
  {n:'British Airways',k:'BA',c:'#1d3f7a',m:1.12,lo:100,hi:299,bag:'23 kg check-in, 23 kg cabin',ac:[['Boeing 787-9',216,'3-3-3',2],['Boeing 777-300ER',297,'3-4-3',2]],meal:'Complimentary meals and drinks'},
+ {n:'Virgin Atlantic',k:'VS',c:'#b0103a',m:1.1,lo:300,hi:399,bag:'23 kg check-in, 10 kg cabin',ac:[['Boeing 787-9',258,'3-3-3',2],['Airbus A350-1000',397,'3-3-3',2]],meal:'Complimentary meals and drinks'},
  {n:'Air France',k:'AF',c:'#002157',m:1.05,lo:200,hi:299,bag:'23 kg check-in, 12 kg cabin',ac:[['Boeing 777-300ER',296,'3-4-3',2],['Boeing 787-9',279,'3-3-3',2]],meal:'Complimentary meals and drinks'},
  {n:'Qantas',k:'QF',c:'#e40000',m:1.12,lo:60,hi:99,bag:'30 kg check-in, 7 kg cabin',ac:[['Boeing 787-9',236,'3-3-3',2]],meal:'Complimentary meals and drinks'}];
 const ALL=[...AIR,...FOR],A=k=>ALL.find(a=>a.k===k);
@@ -450,12 +451,12 @@ const GULF=['DEL','BOM','BLR','HYD','MAA','CCU','COK','GOI','AMD','LKO','JAI','P
 const INT={DXB:{c:['EK','6E','AI','IX','SG'],ns:GULF},AUH:{c:['EY','6E','AI','IX'],ns:GULF},DOH:{c:['QR','6E','AI','IX','QP'],ns:GULF},
  SIN:{c:['SQ','AI','6E','IX'],ns:['DEL','BOM','BLR','HYD','MAA','CCU','COK']},BKK:{c:['TG','6E','AI'],ns:['DEL','BOM','BLR','HYD','MAA','CCU']},
  KUL:{c:['MH','6E','AI','IX'],ns:['DEL','BOM','BLR','HYD','MAA','CCU','COK']},CMB:{c:['UL','6E','AI'],ns:['DEL','BOM','BLR','HYD','MAA','COK']},
- KTM:{c:['AI','6E'],ns:['DEL','BOM','BLR','CCU']},LHR:{c:['AI','BA'],ns:['DEL','BOM','BLR','HYD','AMD']},FRA:{c:['LH','AI'],ns:['DEL','BOM','BLR']},
+ KTM:{c:['AI','6E'],ns:['DEL','BOM','BLR','CCU']},LHR:{c:['AI','BA','VS'],ns:['DEL','BOM','BLR','HYD','AMD'],only:{VS:['DEL','BOM','BLR'],BA:['DEL','BOM','BLR','HYD']}},FRA:{c:['LH','AI'],ns:['DEL','BOM','BLR']},
  CDG:{c:['AF','AI'],ns:['DEL','BOM','BLR']},JFK:{c:['AI'],ns:['DEL','BOM']},SFO:{c:['AI'],ns:['DEL','BOM','BLR']},SYD:{c:['AI','QF'],ns:['DEL','BLR']}};
-const HUB=[['DXB','EK'],['DOH','QR'],['AUH','EY'],['SIN','SQ'],['FRA','LH'],['LHR','BA'],['CDG','AF'],['BKK','TG'],['KUL','MH'],['CMB','UL']];
+const HUB=[['DXB','EK'],['DOH','QR'],['AUH','EY'],['SIN','SQ'],['FRA','LH'],['LHR','BA'],['LHR','VS'],['CDG','AF'],['BKK','TG'],['KUL','MH'],['CMB','UL']];
 // long-haul places each hub airline flies on to from its hub
-const NET={EK:'LHR FRA CDG JFK SFO SYD SIN BKK KUL',QR:'LHR FRA CDG JFK SFO SYD SIN BKK KUL',EY:'LHR FRA CDG JFK SYD SIN BKK KUL',SQ:'SYD LHR FRA CDG SFO JFK',TG:'SYD LHR FRA',MH:'SYD LHR',UL:'LHR',LH:'JFK SFO',BA:'JFK SFO',AF:'JFK SFO'};
-const TERMF={DXB:{EK:'T3',_:'T1'},DOH:{_:'Hamad International'},LHR:{BA:'T5',_:'Check your ticket'},FRA:{LH:'T1',AI:'T1',_:'Check your ticket'},CDG:{AF:'T2E',_:'Check your ticket'},SYD:{_:'T1 (international)'},SIN:{_:'Changi (check terminal)'}};
+const NET={EK:'LHR FRA CDG JFK SFO SYD SIN BKK KUL',QR:'LHR FRA CDG JFK SFO SYD SIN BKK KUL',EY:'LHR FRA CDG JFK SYD SIN BKK KUL',SQ:'SYD LHR FRA CDG SFO JFK',TG:'SYD LHR FRA',MH:'SYD LHR',UL:'LHR',LH:'JFK SFO',BA:'JFK SFO',VS:'JFK SFO',AF:'JFK SFO'};
+const TERMF={DXB:{EK:'T3',_:'T1'},DOH:{_:'Hamad International'},LHR:{BA:'T5',VS:'T3',AI:'T2',_:'Check your ticket'},FRA:{LH:'T1',AI:'T1',_:'Check your ticket'},CDG:{AF:'T2E',_:'Check your ticket'},SYD:{_:'T1 (international)'},SIN:{_:'Changi (check terminal)'}};
 const TERMI={DEL:'T3',BOM:'T2',BLR:'T2',HYD:'Main terminal',MAA:'T2 (international)',CCU:'Integrated terminal',COK:'T3 (international)',GOI:'Dabolim or Mopa (check ticket)'};
 const TERM={DEL:{AI:'T3',_:'T1'},BOM:{AI:'T2',IX:'T2',_:'T1'},BLR:{AI:'T2',IX:'T2',_:'T1'},HYD:{_:'Main terminal'},MAA:{_:'T1 (domestic)'},CCU:{_:'Integrated terminal'},GOI:{_:'Dabolim or Mopa (check ticket)'}};
 const term=(c,a,intl)=>{if(isInt(c)){const t=TERMF[c];return t?(t[a.k]||t._):'Check your ticket'}if(intl)return TERMI[c]||'International terminal';const t=TERM[c];return t?(t[a.k]||t._):'Main terminal'};
@@ -535,8 +536,11 @@ function genIntl(f,t,r,df,noise,mk){
   const X=isInt(f)?f:t,I=X===f?t:f,D=INT[X],d=km(I,X),dir=a=>X===f?[...a].reverse():a;
   const depL=()=>30+Math.floor(r()*282)*5;
   // non-stop
-  if(D.ns.includes(I)){const n=2+Math.floor(r()*Math.min(6,D.c.length*1.6));
-    for(let i=0;i<n;i++){const a=A(D.c[Math.floor(r()*D.c.length)]);mk(chain([f,t],[a],depL(),r),baseI(d)*a.m*df*noise())}}
+  const ok=(T,k)=>!(T.only&&T.only[k])||T.only[k].includes(I);
+  const cs=D.c.filter(k=>ok(D,k));
+  // every airline flying the route non-stop appears at least once
+  if(D.ns.includes(I)&&cs.length){const n=Math.max(cs.length,2+Math.floor(r()*Math.min(6,cs.length*1.6)));
+    for(let i=0;i<n;i++){const a=A(i<cs.length?cs[i]:cs[Math.floor(r()*cs.length)]);mk(chain([f,t],[a],depL(),r),baseI(d)*a.m*df*noise())}}
   // via an Indian hub on an Indian airline
   const ind=D.c.filter(k=>INDIAN.includes(k));
   for(const H of ['DEL','BOM','BLR'].filter(h=>h!==I&&D.ns.includes(h))){if(!ind.length)break;
@@ -544,11 +548,10 @@ function genIntl(f,t,r,df,noise,mk){
     for(let i=0;i<n;i++){const a=A(ind[Math.floor(r()*ind.length)]),a1=r()<.8?a:pickAir(r);
       mk(chain(dir([I,H,X]),dir([a1,a]),depL(),r),(baseF(km(I,H))*.8+baseI(km(H,X)))*a.m*df*noise())}}
   // via a foreign hub on that hub's airline
-  if(d>1500)for(const [H,k] of HUB){if(H===X||!INT[H].ns.includes(I)&&!INT[H].ns.includes('DEL'))continue;
+  if(d>1500)for(const [H,k] of HUB){if(H===X||!INT[H].ns.includes(I)||!ok(INT[H],k))continue;
     if(!NET[k].split(' ').includes(X)||km(I,H)+km(H,X)>1.3*d)continue;
     const a=A(k),n=INT[H].ns.includes(I)?1+Math.floor(r()*2):0;
     for(let i=0;i<n;i++)mk(chain(dir([I,H,X]),[a,a],depL(),r),(baseI(km(I,H))+baseI(km(H,X)))*.62*a.m*df*noise())}
-  // from smaller Indian cities with no hub flights: domestic leg to Delhi or Mumbai, then a foreign hub
 }
 const stopsLbl=n=>n?n+' stop'+(n>1?'s':''):'Non-stop';
 const airName=x=>x.air.map(a=>a.n).join(' + ');
