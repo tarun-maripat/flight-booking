@@ -1,13 +1,20 @@
 # Fareway — flight booking demo
 
-A single-page flight booking app for routes between Indian cities. Open
+A single-page flight booking app for domestic routes between Indian cities
+and international routes from India. Open
 `index.html` in any browser; it needs no build step or server.
 
 ## Features
 
 - Results sorted cheapest first, with Fastest, Earliest, Best value and Highest fare sorts
 - Lowest, average and highest fare summary, and a Low / Mid / High fare label on every flight
-- Airlines: IndiGo, Air India, Air India Express, Akasa Air and SpiceJet
+- Airlines: IndiGo, Air India, Air India Express, Akasa Air and SpiceJet, plus Emirates, Qatar Airways,
+  Etihad, Singapore Airlines, Thai Airways, Malaysia Airlines, SriLankan, Lufthansa, British Airways,
+  Air France and Qantas
+- International destinations: Dubai, Abu Dhabi, Doha, Singapore, Bangkok, Kuala Lumpur, Colombo,
+  Kathmandu, London, Frankfurt, Paris, New York, San Francisco and Sydney
+- International details: local times with time-zone differences, passport, visa and transit notes,
+  international baggage, fare rules and check-in times, connections through Gulf, Asian and European hubs
 - Non-stop, 1-stop and 2-stop connecting flights, with layover times and self-transfer warnings
 - Flight details: aircraft, terminals, distance, baggage, typical fare rules, meals and check-in times
 - Seven-day fare calendar and low-fare deals for the next 30 days

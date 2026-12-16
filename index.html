@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flight booking</title>
-<meta name="claude:search" content="A flight booking app that searches routes between Indian cities and lists the cheapest fares first across IndiGo, Air India, Air India Express, Akasa Air and SpiceJet, including connecting flights with layover details, aircraft type, terminals, baggage and typical fare rules for each flight. It has a seven-day fare calendar, a fare insight panel that rates prices and finds the cheapest day, low-fare deals and filters for stops, departure time and airline. People pick a flight, enter traveller details and get a booking confirmation. Clean white layout with a drawn plane, Low, Mid and High fare labels on every flight and a highest-fare sort, large readable text and a text-size control. Similar to an online travel agency or fare-comparison site.">
+<meta name="claude:search" content="A flight booking app that searches domestic routes between Indian cities and international routes to places such as Dubai, Singapore, London and New York and lists the cheapest fares first across Indian airlines and international carriers such as Emirates and Qatar Airways, including connecting flights with layover details, aircraft type, terminals, baggage and typical fare rules for each flight. It has a seven-day fare calendar, a fare insight panel that rates prices and finds the cheapest day, low-fare deals and filters for stops, departure time and airline. People pick a flight, enter traveller details and get a booking confirmation. Clean white layout with a drawn plane, Low, Mid and High fare labels on every flight and a highest-fare sort, large readable text and a text-size control. Similar to an online travel agency or fare-comparison site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -217,6 +217,11 @@ ul.fls{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .logos{display:flex;flex:none}.logos .logo+.logo{margin-left:-12px;border:2px solid var(--card)}
 .mid .ln i+i{left:33%}.mid .ln i:nth-child(2){left:66%}
 .xfer{color:var(--acct);font-weight:700}
+.mid small.intl{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;background:var(--soft);color:#1f5fc9;font-weight:700;font-size:.78rem}
+.intlnote{background:var(--soft);border-radius:14px;padding:12px 16px;margin:0 0 12px}
+.info>div.pass{background:#fff7ea;border-color:#f3d9a8}
+.dh{grid-column:1/-1;font-size:1.15rem;font-weight:800;margin:10px 0 0}
+.dh:first-child{margin-top:0}
 footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-block:24px;color:var(--mute);font-size:.95rem}
 [hidden]{display:none!important}
 .fare{display:inline-block;font-size:.8rem;font-weight:800;padding:3px 9px;border-radius:999px}
@@ -247,8 +252,8 @@ footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-
   </div>
   <div class="wrap">
     <h1>Cheapest flights first, booked in three steps</h1>
-    <p class="lead">IndiGo, Air India, Akasa Air and more, non-stop and connecting, sorted by lowest fare.</p>
-    <ul class="facts"><li>5 airlines compared</li><li>Non-stop and connecting</li><li>No convenience fee</li></ul>
+    <p class="lead">Domestic and international flights on IndiGo, Air India, Emirates, Qatar Airways and more, sorted by lowest fare.</p>
+    <ul class="facts"><li>16 airlines compared</li><li>14 international destinations</li><li>Non-stop and connecting</li><li>No convenience fee</li></ul>
   </div>
   <svg class="scene" viewBox="0 0 720 360" aria-hidden="true">
     <defs>
@@ -348,6 +353,7 @@ footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-
         <div>
           <div class="sortbar" role="group" aria-label="Sort flights" id="sortbar"></div>
           <div class="spread" id="spread"></div>
+          <p class="intlnote" id="intlnote" hidden></p>
           <p class="count" id="count" aria-live="polite"></p>
           <ul class="fls" id="list"></ul>
           <p class="note">Airline names are real. Schedules and fares are estimates from a fare model, not live airline data. No tickets are issued and no payment is taken.</p>
@@ -374,7 +380,7 @@ footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-
       <form class="book" id="bf" novalidate>
         <div>
           <div id="errsum"></div>
-          <div class="panel"><h3>Who is travelling?</h3><p class="note">Enter names exactly as on a government photo ID.</p><div id="travs"></div></div>
+          <div class="panel"><h3>Who is travelling?</h3><p class="note" id="idnote">Enter names exactly as on a government photo ID.</p><div id="travs"></div></div>
           <div class="panel"><h3>Contact details</h3><p class="note">We send the ticket and any changes here.</p>
             <div class="row">
               <div class="f"><label for="mob">Mobile number</label><input id="mob" type="tel" inputmode="numeric" autocomplete="tel-national" aria-describedby="mobh"><span class="hint" id="mobh">10 digits</span></div>
@@ -410,7 +416,7 @@ footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-
     </section>
   </div>
 </main>
-<footer><div class="wrap">Fareway is a demonstration app. Airlines shown: IndiGo, Air India, Air India Express, Akasa Air and SpiceJet. Flight numbers, times and fares are estimated, not live.</div></footer>
+<footer><div class="wrap">Fareway is a demonstration app. Airlines shown include IndiGo, Air India, Air India Express, Akasa Air, SpiceJet, Emirates, Qatar Airways, Etihad, Singapore Airlines, Lufthansa and British Airways. Flight numbers, times and fares are estimated, not live.</div></footer>
 
 <script>
 {
@@ -418,15 +424,43 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-const CITIES=[['DEL','New Delhi',28.56,77.10],['BOM','Mumbai',19.09,72.87],['BLR','Bengaluru',13.20,77.71],['MAA','Chennai',12.99,80.17],['HYD','Hyderabad',17.24,78.43],['CCU','Kolkata',22.65,88.45],['GOI','Goa',15.38,73.83],['COK','Kochi',10.15,76.40],['PNQ','Pune',18.58,73.92],['AMD','Ahmedabad',23.07,72.63],['JAI','Jaipur',26.82,75.81],['LKO','Lucknow',26.76,80.88],['GAU','Guwahati',26.11,91.59],['IXC','Chandigarh',30.67,76.79]];
+const CITIES=[['DEL','New Delhi',28.56,77.10,330,'India'],['BOM','Mumbai',19.09,72.87,330,'India'],['BLR','Bengaluru',13.20,77.71,330,'India'],['MAA','Chennai',12.99,80.17,330,'India'],['HYD','Hyderabad',17.24,78.43,330,'India'],['CCU','Kolkata',22.65,88.45,330,'India'],['GOI','Goa',15.38,73.83,330,'India'],['COK','Kochi',10.15,76.40,330,'India'],['PNQ','Pune',18.58,73.92,330,'India'],['AMD','Ahmedabad',23.07,72.63,330,'India'],['JAI','Jaipur',26.82,75.81,330,'India'],['LKO','Lucknow',26.76,80.88,330,'India'],['GAU','Guwahati',26.11,91.59,330,'India'],['IXC','Chandigarh',30.67,76.79,330,'India'],
+ ['DXB','Dubai',25.25,55.36,240,'United Arab Emirates'],['AUH','Abu Dhabi',24.43,54.65,240,'United Arab Emirates'],['DOH','Doha',25.27,51.61,180,'Qatar'],['SIN','Singapore',1.36,103.99,480,'Singapore'],['BKK','Bangkok',13.69,100.75,420,'Thailand'],['KUL','Kuala Lumpur',2.75,101.71,480,'Malaysia'],['CMB','Colombo',7.18,79.88,330,'Sri Lanka'],['KTM','Kathmandu',27.70,85.36,345,'Nepal'],['LHR','London',51.47,-0.45,0,'United Kingdom'],['FRA','Frankfurt',50.04,8.56,60,'Germany'],['CDG','Paris',49.01,2.55,60,'France'],['JFK','New York',40.64,-73.78,-300,'United States'],['SFO','San Francisco',37.62,-122.38,-480,'United States'],['SYD','Sydney',-33.94,151.18,660,'Australia']];
 const AIR=[
  {n:'IndiGo',k:'6E',c:'#1d2b8f',m:1,w:.45,lo:2001,hi:6999,bag:'15 kg check-in, 7 kg cabin',ac:[['Airbus A320neo',186,'3-3'],['Airbus A321neo',222,'3-3'],['ATR 72-600',78,'2-2',1]],meal:'Snacks and meals to buy on board'},
- {n:'Air India',k:'AI',c:'#a3112e',m:1.14,w:.2,lo:401,hi:2999,bag:'15 kg check-in, 7 kg cabin',ac:[['Airbus A320neo',180,'3-3'],['Airbus A321',182,'3-3']],meal:'Complimentary meal and drinks'},
+ {n:'Air India',k:'AI',c:'#a3112e',m:1.14,w:.2,lo:401,hi:2999,bag:'15 kg check-in, 7 kg cabin',ac:[['Airbus A320neo',180,'3-3'],['Airbus A321',182,'3-3'],['Boeing 777-300ER',342,'3-4-3',2],['Boeing 787-8',256,'3-3-3',2],['Airbus A350-900',316,'3-3-3',2]],meal:'Complimentary meal and drinks'},
  {n:'Air India Express',k:'IX',c:'#0f7c8a',m:.94,w:.12,lo:1001,hi:2999,bag:'15 kg check-in, 7 kg cabin',ac:[['Boeing 737 MAX 8',180,'3-3'],['Boeing 737-800',186,'3-3']],meal:'Hot meals to pre-book or buy'},
  {n:'Akasa Air',k:'QP',c:'#e0570f',m:.97,w:.12,lo:1101,hi:1999,bag:'15 kg check-in, 7 kg cabin',ac:[['Boeing 737 MAX 8',189,'3-3']],meal:'Meals to pre-book or buy on board'},
  {n:'SpiceJet',k:'SG',c:'#c8191f',m:.9,w:.11,lo:8001,hi:9899,bag:'15 kg check-in, 7 kg cabin',ac:[['Boeing 737-800',189,'3-3'],['Boeing 737 MAX 8',189,'3-3'],['Bombardier Q400',78,'2-2',1]],meal:'Snacks and meals to buy on board'}];
+const FOR=[
+ {n:'Emirates',k:'EK',c:'#c60c30',m:1.05,lo:500,hi:599,bag:'30 kg check-in, 7 kg cabin',ac:[['Boeing 777-300ER',354,'3-4-3',2],['Airbus A380',489,'3-4-3',2]],meal:'Complimentary meals and drinks'},
+ {n:'Qatar Airways',k:'QR',c:'#5c0632',m:1,lo:500,hi:579,bag:'25–30 kg check-in, 7 kg cabin',ac:[['Boeing 787-8',254,'3-3-3',2],['Airbus A350-900',283,'3-3-3',2],['Boeing 777-300ER',358,'3-4-3',2]],meal:'Complimentary meals and drinks'},
+ {n:'Etihad Airways',k:'EY',c:'#8c6d3f',m:.95,lo:200,hi:299,bag:'25–30 kg check-in, 7 kg cabin',ac:[['Boeing 787-9',290,'3-3-3',2],['Airbus A321',196,'3-3']],meal:'Complimentary meals and drinks'},
+ {n:'Singapore Airlines',k:'SQ',c:'#1b3a6b',m:1.1,lo:400,hi:529,bag:'30 kg check-in, 7 kg cabin',ac:[['Airbus A350-900',303,'3-3-3',2],['Boeing 787-10',337,'3-3-3',2]],meal:'Complimentary meals and drinks'},
+ {n:'Thai Airways',k:'TG',c:'#5b2c83',m:.95,lo:300,hi:349,bag:'30 kg check-in, 7 kg cabin',ac:[['Airbus A350-900',321,'3-3-3',2],['Boeing 787-8',264,'3-3-3',2]],meal:'Complimentary meals and drinks'},
+ {n:'Malaysia Airlines',k:'MH',c:'#0a3a7a',m:.9,lo:170,hi:199,bag:'30 kg check-in, 7 kg cabin',ac:[['Boeing 737-800',160,'3-3'],['Airbus A330-300',290,'2-4-2',2]],meal:'Complimentary meals and drinks'},
+ {n:'SriLankan Airlines',k:'UL',c:'#0b5c8a',m:.88,lo:120,hi:199,bag:'30 kg check-in, 7 kg cabin',ac:[['Airbus A320neo',150,'3-3'],['Airbus A330-300',297,'2-4-2',2]],meal:'Complimentary meals and drinks'},
+ {n:'Lufthansa',k:'LH',c:'#0a1d3d',m:1.08,lo:750,hi:799,bag:'23 kg check-in, 8 kg cabin',ac:[['Airbus A350-900',293,'3-3-3',2],['Boeing 747-8',364,'3-4-3',2]],meal:'Complimentary meals and drinks'},
+ {n:'British Airways',k:'BA',c:'#1d3f7a',m:1.12,lo:100,hi:299,bag:'23 kg check-in, 23 kg cabin',ac:[['Boeing 787-9',216,'3-3-3',2],['Boeing 777-300ER',297,'3-4-3',2]],meal:'Complimentary meals and drinks'},
+ {n:'Air France',k:'AF',c:'#002157',m:1.05,lo:200,hi:299,bag:'23 kg check-in, 12 kg cabin',ac:[['Boeing 777-300ER',296,'3-4-3',2],['Boeing 787-9',279,'3-3-3',2]],meal:'Complimentary meals and drinks'},
+ {n:'Qantas',k:'QF',c:'#e40000',m:1.12,lo:60,hi:99,bag:'30 kg check-in, 7 kg cabin',ac:[['Boeing 787-9',236,'3-3-3',2]],meal:'Complimentary meals and drinks'}];
+const ALL=[...AIR,...FOR],A=k=>ALL.find(a=>a.k===k);
+const GULF=['DEL','BOM','BLR','HYD','MAA','CCU','COK','GOI','AMD','LKO','JAI','PNQ'];
+// for each international airport: carriers flying non-stop from India, and the Indian cities with non-stop flights
+const INT={DXB:{c:['EK','6E','AI','IX','SG'],ns:GULF},AUH:{c:['EY','6E','AI','IX'],ns:GULF},DOH:{c:['QR','6E','AI','IX','QP'],ns:GULF},
+ SIN:{c:['SQ','AI','6E','IX'],ns:['DEL','BOM','BLR','HYD','MAA','CCU','COK']},BKK:{c:['TG','6E','AI'],ns:['DEL','BOM','BLR','HYD','MAA','CCU']},
+ KUL:{c:['MH','6E','AI','IX'],ns:['DEL','BOM','BLR','HYD','MAA','CCU','COK']},CMB:{c:['UL','6E','AI'],ns:['DEL','BOM','BLR','HYD','MAA','COK']},
+ KTM:{c:['AI','6E'],ns:['DEL','BOM','BLR','CCU']},LHR:{c:['AI','BA'],ns:['DEL','BOM','BLR','HYD','AMD']},FRA:{c:['LH','AI'],ns:['DEL','BOM','BLR']},
+ CDG:{c:['AF','AI'],ns:['DEL','BOM','BLR']},JFK:{c:['AI'],ns:['DEL','BOM']},SFO:{c:['AI'],ns:['DEL','BOM','BLR']},SYD:{c:['AI','QF'],ns:['DEL','BLR']}};
+const HUB=[['DXB','EK'],['DOH','QR'],['AUH','EY'],['SIN','SQ'],['FRA','LH'],['LHR','BA'],['CDG','AF'],['BKK','TG'],['KUL','MH'],['CMB','UL']];
+// long-haul places each hub airline flies on to from its hub
+const NET={EK:'LHR FRA CDG JFK SFO SYD SIN BKK KUL',QR:'LHR FRA CDG JFK SFO SYD SIN BKK KUL',EY:'LHR FRA CDG JFK SYD SIN BKK KUL',SQ:'SYD LHR FRA CDG SFO JFK',TG:'SYD LHR FRA',MH:'SYD LHR',UL:'LHR',LH:'JFK SFO',BA:'JFK SFO',AF:'JFK SFO'};
+const TERMF={DXB:{EK:'T3',_:'T1'},DOH:{_:'Hamad International'},LHR:{BA:'T5',_:'Check your ticket'},FRA:{LH:'T1',AI:'T1',_:'Check your ticket'},CDG:{AF:'T2E',_:'Check your ticket'},SYD:{_:'T1 (international)'},SIN:{_:'Changi (check terminal)'}};
+const TERMI={DEL:'T3',BOM:'T2',BLR:'T2',HYD:'Main terminal',MAA:'T2 (international)',CCU:'Integrated terminal',COK:'T3 (international)',GOI:'Dabolim or Mopa (check ticket)'};
 const TERM={DEL:{AI:'T3',_:'T1'},BOM:{AI:'T2',IX:'T2',_:'T1'},BLR:{AI:'T2',IX:'T2',_:'T1'},HYD:{_:'Main terminal'},MAA:{_:'T1 (domestic)'},CCU:{_:'Integrated terminal'},GOI:{_:'Dabolim or Mopa (check ticket)'}};
-const term=(c,a)=>{const t=TERM[c];return t?(t[a.k]||t._):'Main terminal'};
+const term=(c,a,intl)=>{if(isInt(c)){const t=TERMF[c];return t?(t[a.k]||t._):'Check your ticket'}if(intl)return TERMI[c]||'International terminal';const t=TERM[c];return t?(t[a.k]||t._):'Main terminal'};
+const BAGI={economy:'Usually 20–30 kg check-in (2 × 23 kg to the US) · 7 kg cabin bag',premium:'Usually 30–35 kg check-in · 7–10 kg cabin bag',business:'Usually 40 kg check-in (2 × 32 kg to the US) · 2 cabin bags'};
+const RULESI={economy:['about ₹4,000–7,000 + fare difference','about ₹6,000–12,000; the cheapest fares can be non-refundable'],premium:['about ₹4,000 + fare difference','about ₹6,000'],business:['usually free, fare difference applies','about ₹5,000']};
 const BAGC={economy:'15 kg check-in · 7 kg cabin bag',premium:'25 kg check-in · 7 kg cabin bag',business:'30–35 kg check-in · 2 cabin bags of 7 kg'};
 const RULES={economy:['about ₹3,000 + fare difference','about ₹3,500–4,000'],premium:['about ₹2,000 + fare difference','about ₹3,000'],business:['usually free, fare difference applies','about ₹2,000']};
 const METRO=['DEL','BOM','BLR','HYD','MAA','CCU'];
@@ -435,6 +469,11 @@ const TIMES=[['m','Morning','05:00–12:00',300,720],['a','Afternoon','12:00–1
 const SORTS=[['cheap','Cheapest'],['fast','Fastest'],['early','Earliest'],['best','Best value'],['high','Highest fare']];
 const city=c=>CITIES.find(x=>x[0]===c);
 const cname=c=>city(c)[1];
+const tz=c=>city(c)[4],isInt=c=>city(c)[5]!=='India',country=c=>city(c)[5];
+const dd=m=>Math.floor(m/1440);
+const tmS=m=>hm(m)+(dd(m)?`<sup> ${dd(m)>0?'+':''}${dd(m)}</sup>`:'');
+const tmT=m=>hm(m)+(dd(m)?` (${dd(m)>0?'+':''}${dd(m)} day)`:'');
+const tzTxt=c=>{const d=tz(c)-330;if(!d)return `${cname(c)} is on the same time as India`;const a=Math.abs(d);return `${cname(c)} is ${Math.floor(a/60)}h${a%60?' '+(a%60)+'m':''} ${d>0?'ahead of':'behind'} India`};
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const dur=m=>Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
@@ -451,7 +490,13 @@ const cache={};
 const direct=(a,b)=>METRO.includes(a)||METRO.includes(b)||km(a,b)<900;
 const fly=d=>Math.round((d/12.5+40)/5)*5;
 const pickAir=r=>{let x=r();for(const a of AIR){x-=a.w;if(x<=0)return a}return AIR[0]};
-const seg=(a,f,t,dep,r)=>{const d=km(f,t),fl=a.ac.filter(x=>!x[3]||d<700);return {a,no:a.k+' '+(a.lo+Math.floor(r()*(a.hi-a.lo))),f,t,dep,arr:dep+fly(d),km:Math.round(d),ac:fl[Math.floor(r()*fl.length)]}};
+// dU/aU: departure/arrival in UTC minutes from the travel date; dep/arr: local clock minutes at each airport
+const seg=(a,f,t,dU,r)=>{const d=km(f,t);let fl=a.ac.filter(x=>d>5000?x[3]===2:d<3000?(x[3]!==2&&(x[3]!==1||d<700)):x[3]!==1);if(!fl.length)fl=a.ac;
+  const aU=dU+fly(d);return {a,no:a.k+' '+(a.lo+Math.floor(r()*(a.hi-a.lo))),f,t,dU,aU,dep:dU+tz(f),arr:aU+tz(t),km:Math.round(d),ac:fl[Math.floor(r()*fl.length)]}};
+const chain=(route,airs,depL,r)=>{const out=[];let u=depL-tz(route[0]);for(let i=0;i<route.length-1;i++){if(i)u=out[i-1].aU+(isInt(route[i])?100:70)+Math.floor(r()*28)*10;out.push(seg(airs[i],route[i],route[i+1],u,r))}return out};
+const baseI=d=>d<3500?3000+d*4.5:9000+d*4;
+const INDIAN=['AI','6E','IX','QP','SG'];
+const bagOf=(a,intl)=>intl&&INDIAN.includes(a.k)?'20–30 kg check-in (varies by route), 7 kg cabin':a.bag;
 const baseF=d=>1500+d*3;
 function gen(f,t,date){
   const key=f+t+date;if(cache[key])return cache[key];
@@ -461,33 +506,53 @@ function gen(f,t,date){
   const noise=()=>.86+r()*.32,tod=dep=>dep<420||dep>=1260?.9:1;
   const out=[];
   const mk=(segs,fare)=>{const x=segs.at(-1),air=[...new Set(segs.map(z=>z.a))];
-    out.push({id:key+out.length,segs,a:segs[0].a,air,self:air.length>1,f,t,date,dep:segs[0].dep,arr:x.arr,du:x.arr-segs[0].dep,stops:segs.length-1,via:segs.slice(1).map(z=>z.f),
+    out.push({id:key+out.length,segs,a:segs[0].a,air,self:air.length>1,intl:isInt(f)||isInt(t),f,t,date,dep:segs[0].dep,arr:x.arr,du:x.aU-segs[0].dU,stops:segs.length-1,via:segs.slice(1).map(z=>z.f),
       fare:Math.round(fare/10)*10-1,seats:1+Math.floor(r()*9),no:segs.map(z=>z.no).join(' + ')})};
+  if(isInt(f)||isInt(t)){genIntl(f,t,r,df,noise,mk);return cache[key]=out}
   // non-stop flights
   if(direct(f,t)){
     const both=METRO.includes(f)&&METRO.includes(t),one=METRO.includes(f)||METRO.includes(t);
     const n=both?8+Math.floor(r()*5):one?4+Math.floor(r()*4):1+Math.floor(r()*3);
     for(let i=0;i<n;i++){const a=pickAir(r),dep=300+Math.floor(r()*211)*5;
-      mk([seg(a,f,t,dep,r)],baseF(d)*a.m*df*tod(dep)*noise())}
+      mk(chain([f,t],[a],dep,r),baseF(d)*a.m*df*tod(dep)*noise())}
   }
   // one-stop connections through hubs
   const hubs=METRO.filter(h=>h!==f&&h!==t&&direct(f,h)&&direct(h,t)).sort((a,b)=>(km(f,a)+km(a,t))-(km(f,b)+km(b,t))).slice(0,3);
   const nc=d<550?0:direct(f,t)?3+Math.floor(r()*3):6+Math.floor(r()*4);
   for(let i=0;i<nc&&hubs.length;i++){
     const h=hubs[Math.floor(r()*hubs.length)],a1=pickAir(r),a2=r()<.7?a1:pickAir(r);
-    const dep=300+Math.floor(r()*190)*5,s1=seg(a1,f,h,dep,r),s2=seg(a2,h,t,s1.arr+55+Math.floor(r()*30)*10,r);
+    const dep=300+Math.floor(r()*190)*5,s1=seg(a1,f,h,dep-tz(f),r),s2=seg(a2,h,t,s1.aU+55+Math.floor(r()*30)*10,r);
     mk([s1,s2],(baseF(km(f,h))+baseF(km(h,t)))*.6*((a1.m+a2.m)/2)*(a1===a2?1:.92)*df*tod(dep)*noise())}
   // two-stop options on long routes
   if(d>1200&&hubs.length>1){const n2=1+Math.floor(r()*2);
     for(let i=0;i<n2;i++){const h1=hubs[0],h2=hubs[1+Math.floor(r()*(hubs.length-1))];
       const [x,y]=km(f,h1)<km(f,h2)?[h1,h2]:[h2,h1];const a=pickAir(r);
-      const s1=seg(a,f,x,300+Math.floor(r()*120)*5,r),s2=seg(a,x,y,s1.arr+60+Math.floor(r()*18)*10,r),s3=seg(a,y,t,s2.arr+60+Math.floor(r()*18)*10,r);
+      const s1=seg(a,f,x,300+Math.floor(r()*120)*5-tz(f),r),s2=seg(a,x,y,s1.aU+60+Math.floor(r()*18)*10,r),s3=seg(a,y,t,s2.aU+60+Math.floor(r()*18)*10,r);
       mk([s1,s2,s3],(baseF(km(f,x))+baseF(km(x,y))+baseF(km(y,t)))*.47*a.m*df*noise())}}
   return cache[key]=out;
 }
+function genIntl(f,t,r,df,noise,mk){
+  const X=isInt(f)?f:t,I=X===f?t:f,D=INT[X],d=km(I,X),dir=a=>X===f?[...a].reverse():a;
+  const depL=()=>30+Math.floor(r()*282)*5;
+  // non-stop
+  if(D.ns.includes(I)){const n=2+Math.floor(r()*Math.min(6,D.c.length*1.6));
+    for(let i=0;i<n;i++){const a=A(D.c[Math.floor(r()*D.c.length)]);mk(chain([f,t],[a],depL(),r),baseI(d)*a.m*df*noise())}}
+  // via an Indian hub on an Indian airline
+  const ind=D.c.filter(k=>INDIAN.includes(k));
+  for(const H of ['DEL','BOM','BLR'].filter(h=>h!==I&&D.ns.includes(h))){if(!ind.length)break;
+    const n=D.ns.includes(I)?1:2+Math.floor(r()*2);
+    for(let i=0;i<n;i++){const a=A(ind[Math.floor(r()*ind.length)]),a1=r()<.8?a:pickAir(r);
+      mk(chain(dir([I,H,X]),dir([a1,a]),depL(),r),(baseF(km(I,H))*.8+baseI(km(H,X)))*a.m*df*noise())}}
+  // via a foreign hub on that hub's airline
+  if(d>1500)for(const [H,k] of HUB){if(H===X||!INT[H].ns.includes(I)&&!INT[H].ns.includes('DEL'))continue;
+    if(!NET[k].split(' ').includes(X)||km(I,H)+km(H,X)>1.3*d)continue;
+    const a=A(k),n=INT[H].ns.includes(I)?1+Math.floor(r()*2):0;
+    for(let i=0;i<n;i++)mk(chain(dir([I,H,X]),[a,a],depL(),r),(baseI(km(I,H))+baseI(km(H,X)))*.62*a.m*df*noise())}
+  // from smaller Indian cities with no hub flights: domestic leg to Delhi or Mumbai, then a foreign hub
+}
 const stopsLbl=n=>n?n+' stop'+(n>1?'s':''):'Non-stop';
 const airName=x=>x.air.map(a=>a.n).join(' + ');
-const minFare=(f,t,date)=>Math.min(...gen(f,t,date).map(x=>x.fare));
+const minFare=(f,t,date)=>{const g=gen(f,t,date);return g.length?Math.min(...g.map(x=>x.fare)):Infinity};
 const price=fl=>Math.round(fl.fare*CLS[S.cls][1]/10)*10-1;
 
 const def={f:'DEL',t:'BOM',dep:addD(today,6),ret:'',trip:'one',pax:1,cls:'economy'};
@@ -496,9 +561,10 @@ if(S.dep<today)S.dep=addD(today,6);
 if(S.ret&&S.ret<S.dep)S.ret='';
 
 /* --- search form --- */
-const opts=CITIES.map(c=>`<option value="${c[0]}">${c[1]} (${c[0]})</option>`).join('');
+const og=(l,a)=>`<optgroup label="${l}">${a.map(c=>`<option value="${c[0]}">${c[1]} (${c[0]})</option>`).join('')}</optgroup>`;
+const opts=og('India',CITIES.filter(c=>c[5]==='India'))+og('International',CITIES.filter(c=>c[5]!=='India'));
 $('#from').innerHTML=opts;$('#to').innerHTML=opts;
-const POP=[['DEL','BOM'],['BLR','DEL'],['BOM','GOI'],['MAA','BLR'],['HYD','CCU']];
+const POP=[['DEL','BOM'],['BLR','DEL'],['BOM','GOI'],['DEL','DXB'],['BOM','LHR'],['BLR','SIN'],['MAA','KUL'],['DEL','JFK']];
 $('#pop').innerHTML=POP.map(([a,b])=>`<button type="button" data-a="${a}" data-b="${b}">${cname(a)} → ${cname(b)}</button>`).join('');
 function fillForm(){
   $('#from').value=S.f;$('#to').value=S.t;$('#dep').value=S.dep;$('#dep').min=today;
@@ -518,6 +584,7 @@ $('#sf').addEventListener('submit',e=>{
   const f=$('#from').value,t=$('#to').value,dep=$('#dep').value,ret=$('#ret').value,trip=document.querySelector('input[name=trip]:checked').value;
   let m='';
   if(f===t)m='From and To must be different cities.';
+  else if(isInt(f)&&isInt(t))m='Choose an Indian city for From or To. International trips start or end in India.';
   else if(!dep||dep<today)m='Choose a departure date from today onwards.';
   else if(trip==='round'&&(!ret||ret<dep))m='Choose a return date on or after the departure date.';
   $('#smsg').textContent=m;if(m)return;
@@ -575,7 +642,7 @@ function renderResults(){
   // airline list with min price
   const sn=[0,1,2].filter(n=>all.some(x=>x.stops===n));
   $('#fStops').innerHTML=sn.map(n=>`<label class="chk"><input type="checkbox" value="${n}" ${S.stops.includes(n)?'checked':''}><span>${stopsLbl(n)}</span><em>${inr(Math.min(...all.filter(x=>x.stops===n).map(x=>x.p)))}</em></label>`).join('');
-  const al=AIR.filter(a=>all.some(x=>x.air.includes(a))).map(a=>[a,Math.min(...all.filter(x=>x.air.includes(a)).map(x=>x.p))]).sort((a,b)=>a[1]-b[1]);
+  const al=ALL.filter(a=>all.some(x=>x.air.includes(a))).map(a=>[a,Math.min(...all.filter(x=>x.air.includes(a)).map(x=>x.p))]).sort((a,b)=>a[1]-b[1]);
   $('#fAir').innerHTML=al.map(([a,p])=>`<label class="chk"><input type="checkbox" value="${a.k}" ${S.air.includes(a.k)?'checked':''}><span>${a.n}</span><em>${inr(p)}</em></label>`).join('');
   document.querySelectorAll('#fTimes button').forEach(b=>b.setAttribute('aria-pressed',S.times.includes(b.dataset.t)));
   let list=all.filter(x=>(!S.stops.length||S.stops.includes(x.stops))&&x.p<=S.max&&(!S.air.length||x.air.some(a=>S.air.includes(a.k)))&&(!S.times.length||S.times.some(k=>{const t=TIMES.find(z=>z[0]===k);return x.dep>=t[3]&&x.dep<t[4]})));
@@ -590,18 +657,20 @@ function renderResults(){
   const firstOf=k=>{const c=[...list].sort(sorters[k])[0];return c?inr(c.p)+' · '+dur(c.du):'—'};
   document.querySelectorAll('#sortbar button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.s===S.sort);b.querySelector('small').textContent=firstOf(b.dataset.s)});
   const legName=S.trip==='round'?(S.leg===0?'Outbound: ':'Return: '):'';
+  const X=isInt(L.f)?L.f:isInt(L.t)?L.t:null;
+  $('#intlnote').hidden=!X;if(X)$('#intlnote').innerHTML=`<b>International trip to ${esc(country(X))}.</b> Times are local at each airport; ${esc(tzTxt(X))}. You need a passport valid for at least 6 months and should check visa rules before booking.`;
   $('#rh').textContent=legName+cname(L.f)+' to '+cname(L.t)+', '+nice(L.date,{weekday:'short',day:'numeric',month:'short'});
   $('#count').textContent=list.length?`${list.length} of ${all.length} flights · ${SORTS.find(s=>s[0]===S.sort)[1].toLowerCase()} first · prices per adult, ${CLS[S.cls][0].toLowerCase()}`:'';
   if(!list.length){$('#list').innerHTML=`<li class="empty"><p><b>No flights match these filters.</b><br>Try clearing a filter or picking another date above.</p><button type="button" class="ghost" data-clear>Clear all filters</button></li>`;return}
   $('#list').innerHTML=list.map(x=>{
-    const plus=Math.floor(x.arr/1440);
+    const plus=dd(x.arr)-dd(x.dep);
     const fl=lvl(x.p);
     const tags=[`<span class="fare ${fl[0]}">${fl[1]}</span>`,x.p===cheapest?'<span class="badge">Cheapest</span>':'',x.du===fastest?'<span class="badge b">Fastest</span>':''].join('');
     return `<li class="fl${x.p===cheapest?' cheap':''}">
       <div class="al"><span class="logos" aria-hidden="true">${x.air.map(a=>`<span class="logo" style="background:${a.c}">${a.k}</span>`).join('')}</span><div><b>${airName(x)}</b><small>${x.no}</small><small>${[...new Set(x.segs.map(z=>z.ac[0]))].join(' + ')}</small></div></div>
-      <div class="tm"><b>${hm(x.dep)}</b><small>${x.f}</small></div>
-      <div class="mid"><small>${dur(x.du)}</small><span class="ln">${'<i></i>'.repeat(x.stops)}</span>${x.stops?`<small>${stopsLbl(x.stops)} · ${x.via.map(cname).join(', ')}</small>${x.self?'<small class="xfer">Self-transfer</small>':''}`:'<small class="ns">Non-stop</small>'}</div>
-      <div class="tm ar"><b>${hm(x.arr)}${plus?`<sup> +${plus}</sup>`:''}</b><small>${x.t}</small></div>
+      <div class="tm"><b>${hm(x.dep)}</b><small>${x.f}${x.intl?' · local':''}</small></div>
+      <div class="mid"><small>${dur(x.du)}</small><span class="ln">${'<i></i>'.repeat(x.stops)}</span>${x.stops?`<small>${stopsLbl(x.stops)} · ${x.via.map(cname).join(', ')}</small>${x.self?'<small class="xfer">Self-transfer</small>':''}`:'<small class="ns">Non-stop</small>'}${x.intl?'<small class="intl">International</small>':''}</div>
+      <div class="tm ar"><b>${hm(x.arr)}${plus?`<sup> ${plus>0?'+':''}${plus}</sup>`:''}</b><small>${x.t}${x.intl?' · local':''}</small></div>
       <div class="pr"><div class="tags">${tags}</div><div><span class="amt">${inr(x.p)}</span> <small>per adult</small></div>${x.seats<5?`<small class="left">${x.seats} seat${x.seats>1?'s':''} left at this fare</small>`:''}
         <button type="button" class="sel" data-id="${x.id}" aria-label="Select ${airName(x)} ${x.no}, departs ${hm(x.dep)}, arrives ${hm(x.arr)}, ${stopsLbl(x.stops)}, ${inr(x.p)} per adult">Select</button></div>
       ${details(x)}
@@ -617,21 +686,23 @@ $('#list').addEventListener('click',e=>{
 });
 
 function details(x){
-  const tot=x.segs.reduce((a,z)=>a+z.km,0),fly_=x.segs.reduce((a,z)=>a+z.arr-z.dep,0),biz=S.cls==='business',r=RULES[S.cls];
-  const meals=[...new Set(x.air.map(a=>(x.air.length>1?a.n+': ':'')+(biz?'Complimentary meal and drinks':a.meal)))].join('; ');
+  const tot=x.segs.reduce((a,z)=>a+z.km,0),fly_=x.segs.reduce((a,z)=>a+z.aU-z.dU,0),biz=S.cls==='business',r=(x.intl?RULESI:RULES)[S.cls];
+  const meals=[...new Set(x.air.map(a=>(x.air.length>1?a.n+': ':'')+(biz||(x.intl&&a.k==='AI')?'Complimentary meals and drinks':a.meal)))].join('; ');
+  const X=isInt(x.f)?x.f:x.t,tr=[...new Set(x.via.filter(v=>isInt(v)&&country(v)!==country(X)).map(country))];
   return `<details class="fd"><summary>${x.stops?'Flight, connection and fare details':'Flight and fare details'}</summary>
   <ol class="segs">${x.segs.map((s,i)=>{
-    const lay=i?s.dep-x.segs[i-1].arr:0;
+    const lay=i?s.dU-x.segs[i-1].aU:0,si=isInt(s.f)||isInt(s.t);
     return (i?`<li class="lay${x.self&&s.a!==x.segs[i-1].a?' warn':''}">Change planes in ${cname(s.f)} · ${dur(lay)} layover${lay<75?' (short connection, walk quickly)':lay>240?' (long layover)':''}${x.self&&s.a!==x.segs[i-1].a?'. Self-transfer between airlines: collect your bags, exit and check in again':'. Bags are checked through to '+cname(x.t)}</li>`:'')+
     `<li class="sg"><span class="logo" style="background:${s.a.c}" aria-hidden="true">${s.a.k}</span><div class="sgd">
-      <div class="tl"><div><b>${hm(s.dep)}</b><span>${cname(s.f)} (${s.f})</span><small>${term(s.f,s.a)}</small></div><div class="tlm"><small>${dur(s.arr-s.dep)}</small><span></span><small>${s.km.toLocaleString('en-IN')} km</small></div><div class="ar"><b>${hm(s.arr)}${s.arr>=1440&&s.dep<1440?'<sup> +1</sup>':''}</b><span>${cname(s.t)} (${s.t})</span><small>${term(s.t,s.a)}</small></div></div>
+      <div class="tl"><div><b>${tmS(s.dep)}</b><span>${cname(s.f)} (${s.f})</span><small>${term(s.f,s.a,si)}</small></div><div class="tlm"><small>${dur(s.aU-s.dU)}</small><span></span><small>${s.km.toLocaleString('en-IN')} km</small></div><div class="ar"><b>${tmS(s.arr)}</b><span>${cname(s.t)} (${s.t})</span><small>${term(s.t,s.a,si)}</small></div></div>
       <small>${s.a.n} ${s.no} · ${s.ac[0]} · about ${s.ac[1]} seats · ${s.ac[2]} seating · ${CLS[S.cls][0]}</small></div></li>`}).join('')}</ol>
   <div class="info">
-    <div><h4>Baggage</h4><p>${BAGC[S.cls]} per traveller.</p><p class="note">Extra check-in bags can be pre-booked with the airline.</p></div>
+    ${x.intl?`<div class="pass"><h4>Passport, visa and time</h4><p>Passport valid for at least 6 months after your travel dates. Check visa rules for ${esc(country(X))}${tr.length?` and transit rules for ${esc(tr.join(', '))}`:''}.</p><p>Times shown are local at each airport. ${esc(tzTxt(X))}.</p></div>`:''}
+    <div><h4>Baggage</h4><p>${(x.intl?BAGI:BAGC)[S.cls]} per traveller.</p><p class="note">${x.air.map(a=>a.n+': '+bagOf(a,x.intl)).join('; ')} in economy.</p><p class="note">Extra check-in bags can be pre-booked with the airline.</p></div>
     <div><h4>Fare rules</h4><p>Date change: ${r[0]}.<br>Cancellation: ${r[1]}; taxes refunded.</p><p class="note">Typical fees. The airline's current rules apply.</p></div>
     <div><h4>On board</h4><p>${esc(meals)}.</p><p>Flying time ${dur(fly_)}${x.stops?`, ${dur(x.du-fly_)} on the ground`:''}.</p></div>
-    <div><h4>Airport and check-in</h4><p>Web check-in opens 48 hours before. Bag drop closes 45 minutes and the gate 25 minutes before departure.</p><p class="note">Terminals can change; check your ticket.</p></div>
-    <div><h4>Trip facts</h4><p>${tot.toLocaleString('en-IN')} km in total · about ${Math.round(tot*.1)} kg CO₂ per traveller (estimate).</p><p>${x.seats<5?`Only ${x.seats} seat${x.seats>1?'s':''} left at this fare.`:'Seats available at this fare.'}</p></div>
+    <div><h4>Airport and check-in</h4><p>${x.intl?'Reach the airport 3 hours before. Check-in closes 60 minutes and the gate 20–30 minutes before departure. Allow time for immigration and security.':'Web check-in opens 48 hours before. Bag drop closes 45 minutes and the gate 25 minutes before departure.'}</p><p class="note">Terminals can change; check your ticket.</p></div>
+    <div><h4>Trip facts</h4><p>${tot.toLocaleString('en-IN')} km in total · about ${Math.round(tot*.1).toLocaleString('en-IN')} kg CO₂ per traveller (estimate).</p><p>${x.seats<5?`Only ${x.seats} seat${x.seats>1?'s':''} left at this fare.`:'Seats available at this fare.'}</p></div>
   </div></details>`}
 
 /* --- fare insight --- */
@@ -671,18 +742,21 @@ $('#ins').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!
 /* --- deals --- */
 function renderDeals(){
   $('#dfrom').textContent=cname(S.f);
-  const ds2=CITIES.filter(c=>c[0]!==S.f).map(c=>{let best=null;for(let i=1;i<=30;i++){const d=addD(today,i),p=minFare(S.f,c[0],d);if(!best||p<best[1])best=[d,p]}return [c[0],...best]}).sort((a,b)=>a[2]-b[2]).slice(0,8);
-  $('#deals').innerHTML=ds2.map((x,i)=>`<button type="button" class="deal${i===0?' best':''}" data-t="${x[0]}" data-d="${x[1]}">${i===0?'<span class="badge">Lowest fare</span>':''}<span class="to">${cname(x[0])}</span><small>${nice(x[1],{weekday:'short',day:'numeric',month:'short'})} · ${Math.round(km(S.f,x[0]))} km</small><span class="p">${inr(x[2])}</span><small>one way, per adult</small></button>`).join('');
+  const fi=isInt(S.f);
+  const find=c=>{let best=null;for(let i=1;i<=30;i++){const d=addD(today,i),p=minFare(S.f,c[0],d);if(!best||p<best[1])best=[d,p]}return [c[0],...best]};
+  const grp=(l,list)=>{const ds2=list.map(find).filter(x=>isFinite(x[2])).sort((a,b)=>a[2]-b[2]).slice(0,8);if(!ds2.length)return '';
+    return `<h3 class="dh">${l}</h3>`+ds2.map((x,i)=>`<button type="button" class="deal${i===0?' best':''}" data-t="${x[0]}" data-d="${x[1]}">${i===0?'<span class="badge">Lowest fare</span>':''}<span class="to">${cname(x[0])}</span><small>${isInt(x[0])?country(x[0])+' · ':''}${nice(x[1],{weekday:'short',day:'numeric',month:'short'})} · ${Math.round(km(S.f,x[0])).toLocaleString('en-IN')} km</small><span class="p">${inr(x[2])}</span><small>one way, per adult</small></button>`).join('')};
+  $('#deals').innerHTML=grp('In India',CITIES.filter(c=>c[0]!==S.f&&!isInt(c[0])))+(fi?'':grp('International',CITIES.filter(c=>isInt(c[0]))));
 }
 $('#deals').addEventListener('click',e=>{const b=e.target.closest('.deal');if(!b)return;
   Object.assign(S,{t:b.dataset.t,dep:b.dataset.d,trip:'one',ret:'',leg:0,sel:[],stripC:null,cls:'economy'});fillForm();clearFilters(false);renderAll();$('#rh').scrollIntoView({block:'start'})});
 
 /* --- booking --- */
-function segHTML(x,label){return `<div class="seg"><b>${label}</b><div>${cname(x.f)} → ${cname(x.t)}</div><div class="note">${nice(x.date,{weekday:'long',day:'numeric',month:'long'})} · ${hm(x.dep)}–${hm(x.arr)} · ${dur(x.du)} · ${stopsLbl(x.stops)}${x.stops?' via '+x.via.map(cname).join(', '):''} · ${CLS[S.cls][0]}</div>${x.segs.map((s,i)=>`<div class="note">${i?`Layover ${dur(s.dep-x.segs[i-1].arr)} in ${cname(s.f)}. `:''}${s.a.n} ${s.no}: ${s.f} ${hm(s.dep)} → ${s.t} ${hm(s.arr)}</div>`).join('')}${x.self?'<div class="note xfer">Self-transfer: collect bags and check in again at the connecting airport.</div>':''}</div>`}
-function totals(){const base=S.sel.reduce((s,x)=>s+x.p,0)*S.pax;const tax=Math.round(base*.12);return{base,tax,tot:base+tax}}
+function segHTML(x,label){return `<div class="seg"><b>${label}</b><div>${cname(x.f)} → ${cname(x.t)}</div><div class="note">${nice(x.date,{weekday:'long',day:'numeric',month:'long'})} · ${tmT(x.dep)}–${tmT(x.arr)}${x.intl?' local':''} · ${dur(x.du)} · ${stopsLbl(x.stops)}${x.stops?' via '+x.via.map(cname).join(', '):''} · ${CLS[S.cls][0]}</div>${x.segs.map((s,i)=>`<div class="note">${i?`Layover ${dur(s.dU-x.segs[i-1].aU)} in ${cname(s.f)}. `:''}${s.a.n} ${s.no}: ${s.f} ${tmT(s.dep)} → ${s.t} ${tmT(s.arr)}</div>`).join('')}${x.self?'<div class="note xfer">Self-transfer: collect bags and check in again at the connecting airport.</div>':''}</div>`}
+function totals(){const base=S.sel.reduce((s,x)=>s+x.p,0)*S.pax;const tax=Math.round(base*(S.sel.some(x=>x.intl)?.16:.12));return{base,tax,tot:base+tax}}
 function openBooking(){
   const T=totals();const legs=S.sel.map((x,i)=>segHTML(x,S.sel.length>1?(i?'Return':'Outbound'):'Flight')).join('');
-  $('#sum').innerHTML=`<h3>Your trip</h3>${legs}<dl><dt>Base fare (${S.pax} × ${inr(S.sel.reduce((s,x)=>s+x.p,0))})</dt><dd>${inr(T.base)}</dd><dt>Taxes and airport fees</dt><dd>${inr(T.tax)}</dd><dt class="tot">Total</dt><dd>${inr(T.tot)}</dd></dl><p class="note">Baggage per traveller: ${[...new Set(S.sel.flatMap(x=>x.air))].map(a=>a.n+': '+a.bag).join('; ')}. No convenience fee.</p><button type="button" class="ghost" id="chg" style="width:100%">Change flight</button>`;
+  $('#sum').innerHTML=`<h3>Your trip</h3>${legs}<dl><dt>Base fare (${S.pax} × ${inr(S.sel.reduce((s,x)=>s+x.p,0))})</dt><dd>${inr(T.base)}</dd><dt>Taxes, airport and fuel fees</dt><dd>${inr(T.tax)}</dd><dt class="tot">Total</dt><dd>${inr(T.tot)}</dd></dl><p class="note">Baggage per traveller: ${[...new Set(S.sel.flatMap(x=>x.air))].map(a=>a.n+': '+bagOf(a,S.sel.some(x=>x.intl))).join('; ')}. No convenience fee.</p><button type="button" class="ghost" id="chg" style="width:100%">Change flight</button>`;
   const old=[...document.querySelectorAll('#travs .trav')].map(t=>({n:t.querySelector('[data-n]').value,a:t.querySelector('[data-a]').value,g:t.querySelector('[data-g]').value}));
   $('#travs').innerHTML=[...Array(S.pax)].map((_,i)=>`<fieldset class="trav"><legend>Adult ${i+1}</legend><div class="row">
     <div class="f"><label for="tn${i}">Full name</label><input id="tn${i}" data-n autocomplete="${i?'off':'name'}" value="${esc(old[i]?.n||'')}"></div>
@@ -690,6 +764,7 @@ function openBooking(){
     <div class="f"><label for="tg${i}">Gender</label><select id="tg${i}" data-g><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></div>
   </div></fieldset>`).join('');
   old.forEach((o,i)=>{const g=$('#tg'+i);if(g)g.value=o.g});
+  $('#idnote').textContent=S.sel.some(x=>x.intl)?'International trip: enter names exactly as on each passport. The airline collects passport details before travel.':'Enter names exactly as on a government photo ID.';
   $('#errsum').innerHTML='';show('book');$('#bh').focus();
 }
 $('#sum').addEventListener('click',e=>{if(e.target.id==='chg'){S.leg=0;S.sel=[];S.stripC=null;show('search');renderAll();$('#rh').scrollIntoView({block:'start'})}});
@@ -721,7 +796,7 @@ function confirmBooking(){
   const T=totals();
   $('#ref').textContent=ref;$('#stubr').textContent=S.sel.map(x=>x.f+' → '+x.t).join(' · ');
   $('#conf').innerHTML=`<p>Your ticket has been issued. A copy goes to <b>${esc($('#eml').value.trim())}</b>.</p>${S.sel.map((x,i)=>segHTML(x,S.sel.length>1?(i?'Return':'Outbound'):'Flight')).join('')}<p><b>Travellers:</b> ${names.map(esc).join(', ')}</p><p><b>Total paid:</b> ${inr(T.tot)} <span class="note">(demo, nothing charged)</span></p>`;
-  lastText=`Booking reference ${ref}\n`+S.sel.map(x=>`${nice(x.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}: `+x.segs.map(s=>`${s.a.n} ${s.no} ${s.f} ${hm(s.dep)} → ${s.t} ${hm(s.arr)}`).join(', then ')).join('\n')+`\nTravellers: ${names.join(', ')}\nTotal: ${inr(T.tot)}`;
+  lastText=`Booking reference ${ref}\n`+S.sel.map(x=>`${nice(x.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}: `+x.segs.map(s=>`${s.a.n} ${s.no} ${s.f} ${tmT(s.dep)} → ${s.t} ${tmT(s.arr)}`).join(', then ')).join('\n')+`\nTravellers: ${names.join(', ')}\nTotal: ${inr(T.tot)}`;
   const trips=store.get('fb-trips',[]);trips.unshift({ref,route:S.sel.map(x=>x.f+'→'+x.t).join(', '),date:S.sel[0].date,tot:T.tot,n:S.pax});store.set('fb-trips',trips.slice(0,10));
   $('#copied').textContent='';show('done');$('#ch').focus();
 }
