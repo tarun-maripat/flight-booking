@@ -224,6 +224,11 @@ ul.fls{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 .dh:first-child{margin-top:0}
 footer{margin-top:56px;background:#fff;border-top:1px solid var(--line);padding-block:24px;color:var(--mute);font-size:.95rem}
 [hidden]{display:none!important}
+.pm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;border:0;padding:0;margin:0}
+.pm label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:44px}
+.pm label:has(input:checked){border-color:var(--sky);background:var(--soft)}
+.pm input{margin-top:4px;width:18px;height:18px;accent-color:var(--sky)}
+.pm b{display:block}.pm small{color:var(--mute)}
 html.live .demo{display:none!important}html:not(.live) .liveonly{display:none!important}
 #bstat{font-weight:700;color:var(--ink)}
 .go:disabled{opacity:.6;cursor:wait}
@@ -392,12 +397,22 @@ html.live .demo{display:none!important}html:not(.live) .liveonly{display:none!im
               <div class="f"><label for="eml">Email</label><input id="eml" type="email" autocomplete="email"></div>
             </div>
           </div>
+          <div class="panel" id="paypanel"><h3 id="pmh">Payment method</h3>
+            <fieldset class="pm" aria-labelledby="pmh">
+              <label><input type="radio" name="pm" value="upi" checked><span><b>UPI</b><small>Google Pay, PhonePe, Paytm, BHIM</small></span></label>
+              <label><input type="radio" name="pm" value="card"><span><b>Debit or credit card</b><small>Visa, Mastercard, RuPay, Amex</small></span></label>
+              <label><input type="radio" name="pm" value="netbanking"><span><b>Net banking</b><small>All major Indian banks</small></span></label>
+              <label><input type="radio" name="pm" value="wallet"><span><b>Wallet</b><small>Paytm, PhonePe, Amazon Pay</small></span></label>
+            </fieldset>
+            <p class="note liveonly">You enter your UPI ID, card or bank details in Razorpay's secure payment window. Fareway never sees or stores them.</p>
+            <p class="note demo">Demo mode: no payment details are asked for and nothing is charged.</p>
+          </div>
           <div class="actions">
             <button type="button" class="ghost" id="back">Back to flights</button>
-            <button type="submit" class="go">Confirm booking</button>
+            <button type="submit" class="go" id="paybtn">Confirm booking</button>
           </div>
           <p id="bstat" aria-live="polite"></p>
-          <p class="note demo">Demo booking: confirming creates a sample reference. No payment is requested.</p>
+          <p class="note demo">Demo booking: paying creates a sample reference. No money is taken and no ticket is issued.</p>
           <p class="note liveonly" id="paynote"></p>
         </div>
         <div class="panel sum" id="sum" aria-label="Trip and fare summary"></div>
@@ -814,7 +829,7 @@ function loadScript(src){return new Promise((ok,no)=>{if(window.Razorpay)return 
   el.onerror=()=>no(new Error('The payment window could not load. Check your connection and try again.'));document.head.appendChild(el)})}
 async function razorpayPay(c,contact){await loadScript('https://checkout.razorpay.com/v1/checkout.js');
   return new Promise((ok,no)=>{const r=new window.Razorpay({key:c.key_id,order_id:c.razorpay_order_id,amount:c.amount_minor,currency:c.currency,name:'Fareway',
-    description:S.sel.map(x=>x.f+' to '+x.t).join(', '),prefill:{email:contact.email,contact:contact.phone},handler:ok,
+    description:S.sel.map(x=>x.f+' to '+x.t).join(', '),prefill:{email:contact.email,contact:contact.phone,method:pmVal()},handler:ok,
     modal:{ondismiss:()=>no(new Error('Payment was cancelled. You have not been charged.'))}});
     r.on('payment.failed',e=>no(new Error('Payment failed: '+((e.error&&e.error.description)||'please try another method')+'.')));r.open()})}
 async function bookLive(P,contact){const btn=$('#bf .go'),st=$('#bstat');btn.disabled=true;
@@ -888,6 +903,8 @@ function openBooking(){
   const T=totals();const legs=S.sel.map((x,i)=>segHTML(x,S.sel.length>1?(i?'Return':'Outbound'):'Flight')).join('');
   $('#sum').innerHTML=`<h3>Your trip</h3>${legs}<dl><dt>Base fare${LIVE.on?` (${S.pax} traveller${S.pax>1?'s':''})`:` (${S.pax} × ${inr(S.sel.reduce((s,x)=>s+x.p,0))})`}</dt><dd>${inr(T.base)}</dd><dt>Taxes, airport and fuel fees</dt><dd>${inr(T.tax)}</dd><dt class="tot">Total</dt><dd>${inr(T.tot)}</dd></dl><p class="note">Baggage per traveller: ${LIVE.on?S.sel.map(x=>bagTxt(x.segs[0].bags)).join('; '):[...new Set(S.sel.flatMap(x=>x.air))].map(a=>a.n+': '+bagOf(a,S.sel.some(x=>x.intl))).join('; ')}. No convenience fee.</p><button type="button" class="ghost" id="chg" style="width:100%">Change flight</button>`;
   $('#bstat').textContent='';
+  const payOn=!LIVE.on||LIVE.pay==='razorpay';$('#paypanel').hidden=!payOn;
+  $('#paybtn').textContent=payOn?`Pay ${inr(T.tot)} and book`:'Confirm booking';
   if(LIVE.on){const docs=S.sel.some(x=>x.o.passenger_identity_documents_required);
     const cc=['IN','US','GB','AE','SG','AU','CA','DE','FR','NP','LK','MY','TH','QA','SA','BD'].map(c=>`<option value="${c}">${esc((RN&&RN.of(c))||c)}</option>`).join('');
     $('#travs').innerHTML=[...Array(S.pax)].map((_,i)=>`<fieldset class="trav"><legend>Adult ${i+1}</legend><div class="row">
@@ -942,8 +959,12 @@ $('#bf').addEventListener('submit',e=>{
   chk(mob,!phone?'Enter a 10-digit Indian mobile number, or an international number starting with +':'');
   chk(eml,!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eml.value.trim())?'Enter an email address like name@example.com':'');
   if(errs.length){$('#errsum').innerHTML=`<div class="errsum" role="alert" tabindex="-1"><b>Please fix ${errs.length} thing${errs.length>1?'s':''}:</b><ul>${errs.map(([el,m])=>`<li><a href="#${el.id}">${esc(m)}</a></li>`).join('')}</ul></div>`;$('#errsum .errsum').focus();return}
-  if(LIVE.on)bookLive(P,{email:eml.value.trim(),phone});else confirmBooking();
+  if(LIVE.on)bookLive(P,{email:eml.value.trim(),phone});
+  else{const btn=$('#paybtn');btn.disabled=true;$('#bstat').textContent=`Processing ${PM[pmVal()]} payment (demo)…`;
+    setTimeout(()=>{btn.disabled=false;$('#bstat').textContent='';confirmBooking()},900)}
 });
+const PM={upi:'UPI',card:'card',netbanking:'net banking',wallet:'wallet'};
+const pmVal=()=>(document.querySelector('input[name=pm]:checked')||{}).value||'upi';
 function toPhone(v){const t=v.trim(),d=t.replace(/\D/g,'');if(t.startsWith('+'))return /^\d{8,15}$/.test(d)?'+'+d:null;const n=d.replace(/^(91|0)(?=\d{10}$)/,'');return /^[6-9]\d{9}$/.test(n)?'+91'+n:null}
 $('#errsum').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$(a.getAttribute('href')).focus()});
 
@@ -956,7 +977,7 @@ function confirmBooking(b,P){
   $('#ref').textContent=ref;$('#stubr').textContent=S.sel.map(x=>x.f+' → '+x.t).join(' · ');
   const tk=b?b.orders.map((o,i)=>`<p><b>${S.sel.length>1?(i?'Return':'Outbound')+' ':''}airline booking reference (PNR):</b> ${esc(o.booking_reference)}${o.tickets.length?` · e-ticket ${o.tickets.map(esc).join(', ')}`:''}</p>`).join(''):'';
   const head=!b?`<p>Your ticket has been issued. A copy goes to <b>${esc($('#eml').value.trim())}</b>.</p>`:b.test?`<p><b>Test booking made in Duffel test mode.</b> No real ticket was issued and nothing was charged.</p>`:`<p>Your booking is confirmed with the airline. Use the booking reference below to check in. Details go to <b>${esc($('#eml').value.trim())}</b>.</p>`;
-  $('#conf').innerHTML=`${head}${tk}${S.sel.map((x,i)=>segHTML(x,S.sel.length>1?(i?'Return':'Outbound'):'Flight')).join('')}<p><b>Travellers:</b> ${names.map(esc).join(', ')}</p><p><b>Total paid:</b> ${inr(T.tot)} ${!b?'<span class="note">(demo, nothing charged)</span>':b.test?'<span class="note">(test, nothing charged)</span>':''}</p>`;
+  $('#conf').innerHTML=`${head}${tk}${S.sel.map((x,i)=>segHTML(x,S.sel.length>1?(i?'Return':'Outbound'):'Flight')).join('')}<p><b>Travellers:</b> ${names.map(esc).join(', ')}</p><p><b>Total paid:</b> ${inr(T.tot)}${!b?' by '+PM[pmVal()]:b.paid?' through Razorpay':''} ${!b?'<span class="note">(demo, nothing charged)</span>':b.test?'<span class="note">(test, nothing charged)</span>':''}</p>`;
   lastText=`Booking reference ${ref}\n`+S.sel.map(x=>`${nice(x.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}: `+x.segs.map(s=>`${s.a.n} ${s.no} ${s.f} ${tmT(s.dep)} → ${s.t} ${tmT(s.arr)}`).join(', then ')).join('\n')+`\nTravellers: ${names.join(', ')}\nTotal: ${inr(T.tot)}`;
   const trips=store.get('fb-trips',[]);trips.unshift({ref,route:S.sel.map(x=>x.f+'→'+x.t).join(', '),date:S.sel[0].date,tot:T.tot,cur:CUR,n:S.pax});store.set('fb-trips',trips.slice(0,10));
   $('#copied').textContent='';show('done');$('#ch').focus();

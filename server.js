@@ -239,7 +239,7 @@ const routes = {
           + e.message.replace(/\.?$/, '.') + (paid ? ' The unbooked amount is being refunded.' : ''));
       }
     }
-    return { test: TEST, orders, total_amount: total.toFixed(2), currency: offers[0].total_currency };
+    return { test: TEST, paid: Boolean(paid), orders, total_amount: total.toFixed(2), currency: offers[0].total_currency };
   },
 };
 
